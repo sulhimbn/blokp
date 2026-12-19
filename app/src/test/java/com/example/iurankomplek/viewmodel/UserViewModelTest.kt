@@ -18,6 +18,7 @@ import org.mockito.Mock
 import org.mockito.Mockito
 import org.mockito.junit.MockitoJUnitRunner
 import java.io.IOException
+import com.example.iurankomplek.event.EventBus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(MockitoJUnitRunner::class)
@@ -29,6 +30,9 @@ class UserViewModelTest {
     @Mock
     private lateinit var userRepository: UserRepository
 
+    @Mock
+    private lateinit var eventBus: EventBus
+
     private lateinit var viewModel: UserViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -36,7 +40,7 @@ class UserViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = UserViewModel(userRepository)
+        viewModel = UserViewModel(userRepository, eventBus)
     }
 
     @After

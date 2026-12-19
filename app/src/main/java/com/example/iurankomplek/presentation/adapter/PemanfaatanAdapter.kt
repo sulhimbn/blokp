@@ -13,12 +13,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class PemanfaatanAdapter(
-    private var pemanfaatan: MutableList<DataItem>,
+    var pemanfaatan: MutableList<DataItem>,
     private val coroutineScope: CoroutineScope
 ) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
-    
+
     constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
+
+    constructor(pemanfaatan: MutableList<DataItem>) : this(pemanfaatan, CoroutineScope(Dispatchers.Unconfined))
+
+    constructor() : this(mutableListOf(), CoroutineScope(Dispatchers.Unconfined))
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemPemanfaatanBinding.inflate(LayoutInflater.from(parent.context), parent, false)

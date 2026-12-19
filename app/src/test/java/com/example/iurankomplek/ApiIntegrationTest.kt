@@ -60,7 +60,6 @@ class ApiIntegrationTest {
         )
         
         val mockResponse = UserResponse(
-            status = "success",
             data = mockUsers
         )
         
@@ -96,7 +95,6 @@ class ApiIntegrationTest {
         assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
         val responseBody = responseReceived?.body()
         assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
         assert(responseBody?.data?.size == 1) { "Should have 1 user in response" }
         assert(responseBody?.data?.first()?.first_name == "John") { "First user should be John" }
     }
@@ -105,7 +103,6 @@ class ApiIntegrationTest {
     fun `getUsers should handle empty response`() {
         // Given
         val mockResponse = UserResponse(
-            status = "success",
             data = emptyList()
         )
         
@@ -179,14 +176,19 @@ class ApiIntegrationTest {
     fun `getPemanfaatan should parse response correctly`() {
         // Given
         val mockPemanfaatanResponse = com.example.iurankomplek.model.PemanfaatanResponse(
-            status = "success",
             data = listOf(
-                com.example.iurankomplek.model.PemanfaatanItem(
-                    id = 1,
-                    name = "Maintenance Fund",
-                    amount = 1000000,
-                    date = "2023-01-01",
-                    description = "Monthly maintenance"
+                com.example.iurankomplek.model.DataItem(
+                    first_name = "Maintenance",
+                    last_name = "Fund",
+                    email = "maintenance@example.com",
+                    alamat = "RT Office",
+                    iuran_perwarga = 1000000,
+                    total_iuran_rekap = 1000000,
+                    jumlah_iuran_bulanan = 1000000,
+                    total_iuran_individu = 1000000,
+                    pengeluaran_iuran_warga = 0,
+                    pemanfaatan_iuran = "Monthly maintenance",
+                    avatar = ""
                 )
             )
         )
@@ -223,9 +225,8 @@ class ApiIntegrationTest {
         assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
         val responseBody = responseReceived?.body()
         assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
         assert(responseBody?.data?.size == 1) { "Should have 1 pemanfaatan item in response" }
-        assert(responseBody?.data?.first()?.name == "Maintenance Fund") { "First item should be Maintenance Fund" }
+        assert(responseBody?.data?.first()?.pemanfaatan_iuran == "Monthly maintenance") { "First item should be Monthly maintenance" }
     }
     
     @Test

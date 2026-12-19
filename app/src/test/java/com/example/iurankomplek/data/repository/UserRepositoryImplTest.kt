@@ -18,12 +18,16 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
+import com.example.iurankomplek.session.UserSessionManager
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserRepositoryImplTest {
 
     @Mock
     private lateinit var apiService: ApiService
+
+    @Mock
+    private lateinit var sessionManager: UserSessionManager
 
     private lateinit var repository: UserRepositoryImpl
     private val testDispatcher = StandardTestDispatcher()
@@ -32,7 +36,7 @@ class UserRepositoryImplTest {
     fun setup() {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(testDispatcher)
-        repository = UserRepositoryImpl(apiService)
+        repository = UserRepositoryImpl(apiService, sessionManager)
     }
 
     @After
