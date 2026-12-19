@@ -7,5 +7,7 @@ data class Announcement(
     val category: String,
     val priority: String,
     val createdAt: String,
-    val readBy: List<String>
+    val readBy: List<String>,
+    val author: String = "",
+    val timestamp: String = ""
 )

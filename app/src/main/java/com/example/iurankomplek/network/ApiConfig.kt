@@ -1,5 +1,6 @@
 package com.example.iurankomplek.network
 
+import okhttp3.CertificatePinner
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -32,6 +33,20 @@ object ApiConfig {
         return apiServiceInstance ?: synchronized(this) {
             apiServiceInstance ?: createApiService().also { apiServiceInstance = it }
         }
+    }
+
+    /**
+     * Exposes the certificate pinner used for production (non-mock) API calls.
+     * This mirrors the pinning configured in [SecurityConfig] so it can be verified
+     * and rotated without touching the OkHttp client setup.
+     */
+    fun getCertificatePinner(): CertificatePinner {
+        val builder = CertificatePinner.Builder()
+            .add("api.apispreadsheets.com", Constants.Security.CERTIFICATE_PINNER)
+        if (!Constants.Security.BACKUP_CERTIFICATE_PINNER.contains("PLACEHOLDER")) {
+            builder.add("api.apispreadsheets.com", Constants.Security.BACKUP_CERTIFICATE_PINNER)
+        }
+        return builder.build()
     }
     
     private fun createApiService(): ApiService {

@@ -6,6 +6,7 @@ data class Message(
     val receiverId: String,
     val content: String,
     val timestamp: String,
-    val readStatus: Boolean,
-    val attachments: List<String>
+    val readStatus: Boolean = false,
+    val attachments: List<String> = emptyList(),
+    val status: String = "sent"
 )

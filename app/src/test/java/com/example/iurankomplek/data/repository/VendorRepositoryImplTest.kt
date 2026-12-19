@@ -45,10 +45,10 @@ class VendorRepositoryImplTest {
     fun `getVendors should return success when API returns valid response`() = runTest {
         val mockData = listOf(
             Vendor(
-                id = 1,
+                id = "1",
                 name = "Vendor 1",
-                service = "Cleaning",
-                contact = "vendor1@example.com",
+                specialty = "Cleaning",
+                contactPerson = "vendor1@example.com",
                 rating = 4.5
             )
         )
@@ -109,10 +109,10 @@ class VendorRepositoryImplTest {
     @Test
     fun `getVendor should return success when API returns valid response`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
+            specialty = "Cleaning",
+            contactPerson = "vendor1@example.com",
             rating = 4.5
         )
         val mockResponse = SingleVendorResponse(
@@ -149,10 +149,10 @@ class VendorRepositoryImplTest {
     @Test
     fun `createVendor should return success on valid input`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
+            specialty = "Cleaning",
+            contactPerson = "vendor1@example.com",
             rating = 4.5
         )
         val mockResponse = SingleVendorResponse(
@@ -233,10 +233,10 @@ class VendorRepositoryImplTest {
     @Test
     fun `updateVendor should return success on valid update`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Updated Vendor 1",
-            service = "Updated Cleaning",
-            contact = "updated@example.com",
+            specialty = "Updated Cleaning",
+            contactPerson = "updated@example.com",
             rating = 5.0
         )
         val mockResponse = SingleVendorResponse(
