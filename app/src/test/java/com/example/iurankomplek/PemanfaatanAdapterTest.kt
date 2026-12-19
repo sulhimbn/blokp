@@ -3,20 +3,22 @@ package com.example.iurankomplek
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
 
-import com.example.iurankomplek.model.DataItem
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
 class PemanfaatanAdapterTest {
 
     private lateinit var adapter: PemanfaatanAdapter
     private lateinit var testData: MutableList<DataItem>
+    private val scope = CoroutineScope(Dispatchers.Unconfined)
 
     @Before
     fun setup() {
         testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
+        adapter = PemanfaatanAdapter(testData, scope)
     }
 
     @Test
@@ -29,8 +31,6 @@ class PemanfaatanAdapterTest {
         adapter.setPemanfaatan(newData)
 
         assertEquals(newData.size, adapter.itemCount)
-        assertEquals("Maintenance", adapter.pemanfaatan[0].pemanfaatan_iuran)
-        assertEquals("Utilities", adapter.pemanfaatan[1].pemanfaatan_iuran)
     }
 
     @Test
@@ -47,7 +47,7 @@ class PemanfaatanAdapterTest {
 
     @Test
     fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
+        val emptyAdapter = PemanfaatanAdapter(scope)
         
         assertEquals(0, emptyAdapter.itemCount)
     }

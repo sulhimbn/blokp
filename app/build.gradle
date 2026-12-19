@@ -126,3 +126,10 @@ dependencies {
     // CSV Export - Apache Commons CSV
     implementation libs.apache.commons.csv
 }
+
+// Robolectric downloads android-all-instrumented from repo1.maven.org by default,
+// which is blocked by the corporate proxy. Point it at the accessible mirror so
+// Robolectric-based unit tests can initialize in this sandbox.
+tasks.withType(org.gradle.api.tasks.testing.Test) {
+    systemProperty 'robolectric.artifact.repo', 'https://maven-central.storage-download.googleapis.com/maven2/'
+}
