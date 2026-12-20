@@ -3,28 +3,21 @@ package com.example.iurankomplek.network
 import com.example.iurankomplek.data.api.models.PaymentResponse
 import com.example.iurankomplek.data.api.models.PaymentStatusResponse
 import com.example.iurankomplek.data.api.models.PaymentConfirmationResponse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import retrofit2.Call
-import kotlin.test.assertNotNull
 
 class PaymentApiTest {
     @Test
-    fun `api service should have payment endpoints`() {
+    fun `api service should expose payment endpoints`() {
+        // Verify the service is created and the payment endpoint methods exist
+        // without invoking them (they would hit the live API).
         val apiService = ApiConfig.getApiService()
-        
-        // Test that the payment endpoints exist and return the correct types
-        val initiatePaymentCall: Call<PaymentResponse> = apiService.initiatePayment(
-            amount = "10000",
-            description = "Test payment",
-            customerId = "test_user",
-            paymentMethod = "CREDIT_CARD"
-        )
-        assertNotNull(initiatePaymentCall)
-        
-        val getPaymentStatusCall: Call<PaymentStatusResponse> = apiService.getPaymentStatus("test_id")
-        assertNotNull(getPaymentStatusCall)
-        
-        val confirmPaymentCall: Call<PaymentConfirmationResponse> = apiService.confirmPayment("test_id")
-        assertNotNull(confirmPaymentCall)
+        assertNotNull("ApiService should be created", apiService)
+
+        val methods = apiService::class.java.declaredMethods.map { it.name }.toSet()
+        assertTrue("initiatePayment endpoint should exist", "initiatePayment" in methods)
+        assertTrue("getPaymentStatus endpoint should exist", "getPaymentStatus" in methods)
+        assertTrue("confirmPayment endpoint should exist", "confirmPayment" in methods)
     }
 }

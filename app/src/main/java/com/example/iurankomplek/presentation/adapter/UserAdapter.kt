@@ -11,9 +11,10 @@ import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.utils.ImageLoader
 import com.example.iurankomplek.utils.DataValidator
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.ContinuationInterceptor
 
 class UserAdapter(
     private var users: MutableList<DataItem>,
@@ -27,11 +28,11 @@ class UserAdapter(
     }
     
     fun setUsers(newUsers: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
+        coroutineScope.launch {
             val diffCallback = UserDiffCallback(this@UserAdapter.users, newUsers)
             val diffResult = DiffUtil.calculateDiff(diffCallback)
             
-            withContext(Dispatchers.Main) {
+            withContext((coroutineScope.coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher)!!) {
                 this@UserAdapter.users.clear()
                 this@UserAdapter.users.addAll(newUsers)
                 diffResult.dispatchUpdatesTo(this@UserAdapter)
@@ -59,6 +60,8 @@ class UserAdapter(
     }
     
     override fun getItemCount(): Int = users.size
+
+    fun getUsers(): List<DataItem> = users
     
      override fun onBindViewHolder(holder: ListViewHolder, position: Int){
           val user = users[position]

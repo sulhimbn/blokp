@@ -8,9 +8,10 @@ import com.example.iurankomplek.databinding.ItemPemanfaatanBinding
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.utils.DataValidator
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.ContinuationInterceptor
 
 class PemanfaatanAdapter(
     private var pemanfaatan: MutableList<DataItem>,
@@ -26,11 +27,11 @@ class PemanfaatanAdapter(
     }
     
     fun setPemanfaatan(dataItems: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
+        coroutineScope.launch {
             val diffCallback = PemanfaatanDiffCallback(this@PemanfaatanAdapter.pemanfaatan, dataItems)
             val diffResult = DiffUtil.calculateDiff(diffCallback)
             
-            withContext(Dispatchers.Main) {
+            withContext((coroutineScope.coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher)!!) {
                 this@PemanfaatanAdapter.pemanfaatan.clear()
                 this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
                 diffResult.dispatchUpdatesTo(this@PemanfaatanAdapter)
@@ -39,7 +40,9 @@ class PemanfaatanAdapter(
     }
     
     override fun getItemCount(): Int = pemanfaatan.size
-    
+
+    fun getPemanfaatan(): List<DataItem> = pemanfaatan
+
     override fun onBindViewHolder(holder: ListViewHolder, position: Int) {
         val item = pemanfaatan[position]
         holder.binding.itemPemanfaatan.text = "-" + DataValidator.sanitizePemanfaatan(item.pemanfaatan_iuran) + ":"

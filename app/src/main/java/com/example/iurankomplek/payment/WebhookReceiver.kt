@@ -65,22 +65,6 @@ class WebhookReceiver(
     }
 
     /**
-     * Handle webhook event without security verification.
-     * WARNING: This method is insecure and should only be used for testing.
-     * Use handleWebhookEventWithHeaders for production.
-     * 
-     * @deprecated Use handleWebhookEventWithHeaders for production
-     */
-    @Deprecated(
-        message = "Insecure method - use handleWebhookEventWithHeaders for production",
-        ReplaceWith("handleWebhookEventWithHeaders(payload, signature, timestamp)")
-    )
-    fun handleWebhookEvent(payload: String) {
-        Log.w(TAG, "Using insecure handleWebhookEvent - consider migrating to handleWebhookEventWithHeaders")
-        processWebhookEvent(payload)
-    }
-
-    /**
      * Internal method to process webhook event after verification.
      */
     private fun processWebhookEvent(payload: String) {

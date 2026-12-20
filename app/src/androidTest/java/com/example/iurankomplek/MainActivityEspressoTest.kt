@@ -66,10 +66,7 @@ class MainActivityEspressoTest {
                                 avatar = "https://example.com/avatar2.jpg"
                             )
                         )
-                        val mockResponse = UserResponse(
-                            success = true,
-                            message = "Users fetched successfully",
-                            data = mockUsers
+                        val mockResponse = UserResponse(data = mockUsers
                         )
                         
                         MockResponse()

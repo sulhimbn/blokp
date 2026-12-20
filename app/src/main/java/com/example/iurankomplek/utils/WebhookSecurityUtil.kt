@@ -20,14 +20,10 @@ import kotlin.math.abs
 object WebhookSecurityUtil {
     private val TAG = Constants.Tags.WEBHOOK_RECEIVER
     
-    // Get webhook secret: prefer BuildConfig (CI/CD set) over Constants (placeholder)
+    // Get webhook secret: BuildConfig (CI/CD set) is the ONLY source.
+    // There is NO placeholder fallback - webhook verification fails closed when unconfigured.
     private val webhookSecret: String
-        get() = if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) {
-            BuildConfig.WEBHOOK_SECRET
-        } else {
-            Log.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
-            Constants.Security.WEBHOOK_SECRET_KEY
-        }
+        get() = BuildConfig.WEBHOOK_SECRET
     
     /**
      * Result of webhook verification
@@ -52,6 +48,12 @@ object WebhookSecurityUtil {
         signature: String?,
         timestamp: String?
     ): VerificationResult {
+        // Fail-closed: reject all webhooks when the secret is not configured.
+        if (BuildConfig.WEBHOOK_SECRET.isBlank()) {
+            Log.w(TAG, "Webhook verification failed: Webhook secret not configured")
+            return VerificationResult.Error("Webhook secret not configured")
+        }
+
         // Step 1: Validate signature presence
         if (signature.isNullOrBlank()) {
             Log.w(TAG, "Webhook verification failed: Missing signature header")
@@ -64,7 +66,7 @@ object WebhookSecurityUtil {
             return VerificationResult.Error("Missing timestamp")
         }
 
-        // Step 3: Validate timestamp format and replay attack check
+        // Step 3: Validate timestamp format and replay window
         val timestampResult = validateTimestamp(timestamp)
         if (timestampResult is VerificationResult.Error) {
             Log.w(TAG, "Webhook verification failed: ${timestampResult.reason}")
@@ -76,6 +78,12 @@ object WebhookSecurityUtil {
         if (signatureResult is VerificationResult.Error) {
             Log.w(TAG, "Webhook verification failed: ${signatureResult.reason}")
             return signatureResult
+        }
+
+        // Step 5: Replay protection - reject already-processed signatures
+        if (!registerSeenSignature(signature)) {
+            Log.w(TAG, "Webhook verification failed: Replay attack detected")
+            return VerificationResult.Error("Replay attack detected")
         }
 
         Log.d(TAG, "Webhook signature verified successfully")
@@ -181,6 +189,26 @@ object WebhookSecurityUtil {
             result = result or (a[i].code xor b[i].code)
         }
         return result == 0
+    }
+
+    // Replay protection: track recently-processed webhook signatures to reject exact replays.
+    // A replayed webhook resends the same signature, which is rejected on its second occurrence.
+    private val replayLock = Any()
+    private val processedSignatures = java.util.LinkedHashSet<String>()
+    private const val MAX_REPLAY_CACHE_SIZE = 1000
+
+    /**
+     * Records a verified webhook signature for replay detection.
+     *
+     * @return false if the signature was already seen (replay), true if newly registered.
+     */
+    private fun registerSeenSignature(signature: String): Boolean {
+        synchronized(replayLock) {
+            if (processedSignatures.size >= MAX_REPLAY_CACHE_SIZE) {
+                processedSignatures.remove(processedSignatures.iterator().next())
+            }
+            return processedSignatures.add(signature)
+        }
     }
 
     /**

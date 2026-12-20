@@ -9,8 +9,8 @@ import com.example.iurankomplek.utils.Constants
 import java.util.concurrent.TimeUnit
 
 object ApiConfig {
-    // Use mock API in debug mode or when running in Docker
-    private val USE_MOCK_API = BuildConfig.DEBUG || System.getenv("DOCKER_ENV") != null
+    // Use mock API in debug mode only. DOCKER_ENV must NOT force cleartext traffic.
+    private val USE_MOCK_API = BuildConfig.DEBUG
     private val BASE_URL = if (USE_MOCK_API) {
         "http://api-mock:5000/data/${BuildConfig.API_SPREADSHEET_ID}/"
     } else {

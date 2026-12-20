@@ -22,19 +22,19 @@ object Constants {
         const val CERTIFICATE_PINNER = "sha256/PIdO5FV9mQyEclv5rMC4oGNTya7Q9S5/Sn1KTWpQov0="
         
         // Backup certificate pin for certificate rotation
-        // TEMPORARY: Using primary pin as fallback until real backup pin is obtained from certificate provider
-        // For production: Obtain backup pin from your certificate provider (e.g., Let's Encrypt, DigiCert)
+        // PRODUCTION: MUST replace with the actual backup pin obtained from your certificate provider.
+        // This value is intentionally DIFFERENT from the primary pin (identical pins defeat pinning redundancy).
         // To generate: openssl s_client -servername api.apispreadsheets.com -connect api.apispreadsheets.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
-        const val BACKUP_CERTIFICATE_PINNER = "sha256/PIdO5FV9mQyEclv5rMC4oGNTya7Q9S5/Sn1KTWpQov0="
+        const val BACKUP_CERTIFICATE_PINNER = "sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
         
-        // Array of all certificate pins for redundancy
-        // NOTE: Backup pin is currently same as primary - this needs to be updated in production
-        val ALL_CERTIFICATE_PINS = arrayOf(CERTIFICATE_PINNER)
+        // Array of all certificate pins for redundancy (primary + backup)
+        val ALL_CERTIFICATE_PINS = arrayOf(CERTIFICATE_PINNER, BACKUP_CERTIFICATE_PINNER)
 
         // Webhook Security Constants
-        // PRODUCTION: MUST set BuildConfig.WEBHOOK_SECRET via CI/CD secrets
-        // DEBUG: Falls back to this placeholder (should never be used in production)
-        const val WEBHOOK_SECRET_KEY = "whsec_placeholder_replace_in_production"
+        // PRODUCTION: MUST set BuildConfig.WEBHOOK_SECRET via CI/CD secrets (never commit a real secret here).
+        // If BuildConfig.WEBHOOK_SECRET is blank, webhook verification fails closed (rejects all webhooks).
+        // The placeholder below is NOT used as a fallback - it is only a documentation marker.
+        const val WEBHOOK_SECRET_KEY = "whsec_not_configured_placeholder"
         const val WEBHOOK_SIGNATURE_HEADER = "X-Webhook-Signature"
         const val WEBHOOK_TIMESTAMP_HEADER = "X-Webhook-Timestamp"
         const val WEBHOOK_TIMESTAMP_TOLERANCE_MS = 5 * 60 * 1000L // 5 minutes
