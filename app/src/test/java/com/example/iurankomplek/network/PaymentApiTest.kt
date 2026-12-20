@@ -1,30 +1,22 @@
 package com.example.iurankomplek.network
 
-import com.example.iurankomplek.data.api.models.PaymentResponse
-import com.example.iurankomplek.data.api.models.PaymentStatusResponse
-import com.example.iurankomplek.data.api.models.PaymentConfirmationResponse
 import org.junit.Test
-import retrofit2.Call
-import kotlin.test.assertNotNull
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 class PaymentApiTest {
     @Test
-    fun `api service should have payment endpoints`() {
+    fun `api service should expose payment endpoints`() {
         val apiService = ApiConfig.getApiService()
-        
-        // Test that the payment endpoints exist and return the correct types
-        val initiatePaymentCall: Call<PaymentResponse> = apiService.initiatePayment(
-            amount = "10000",
-            description = "Test payment",
-            customerId = "test_user",
-            paymentMethod = "CREDIT_CARD"
-        )
-        assertNotNull(initiatePaymentCall)
-        
-        val getPaymentStatusCall: Call<PaymentStatusResponse> = apiService.getPaymentStatus("test_id")
-        assertNotNull(getPaymentStatusCall)
-        
-        val confirmPaymentCall: Call<PaymentConfirmationResponse> = apiService.confirmPayment("test_id")
-        assertNotNull(confirmPaymentCall)
+        assertNotNull("ApiService instance should be created", apiService)
+        assertTrue("ApiService should be an instance of ApiService", apiService is ApiService)
+
+        // Verify the payment endpoint methods are declared on the service interface.
+        // These are suspend functions and are not invoked here because ApiConfig's base URL
+        // is hardcoded to the production/mock host, which is not reachable from unit tests.
+        val endpointNames = ApiService::class.java.declaredMethods.map { it.name }.toSet()
+        assertTrue("initiatePayment endpoint should exist", endpointNames.contains("initiatePayment"))
+        assertTrue("getPaymentStatus endpoint should exist", endpointNames.contains("getPaymentStatus"))
+        assertTrue("confirmPayment endpoint should exist", endpointNames.contains("confirmPayment"))
     }
 }

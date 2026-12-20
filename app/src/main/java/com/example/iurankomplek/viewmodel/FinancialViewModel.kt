@@ -72,7 +72,7 @@ class FinancialViewModel @Inject constructor(
             _financialState.value = FinancialDataState.Loading
             pemanfaatanRepository.getPemanfaatan()
                 .onSuccess { response ->
-                    val items = response.data
+                    val items = response.data ?: emptyList()
                     val summary = calculateFinancialSummary(items)
                     _financialState.value = FinancialDataState.Success(response, summary)
                 }

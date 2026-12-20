@@ -45,11 +45,21 @@ class VendorRepositoryImplTest {
     fun `getVendors should return success when API returns valid response`() = runTest {
         val mockData = listOf(
             Vendor(
-                id = 1,
+                id = "1",
                 name = "Vendor 1",
-                service = "Cleaning",
-                contact = "vendor1@example.com",
-                rating = 4.5
+                contactPerson = "John Doe",
+                phoneNumber = "1234567890",
+                email = "vendor1@example.com",
+                specialty = "Cleaning",
+                address = "123 Main St",
+                licenseNumber = "LICENSE123",
+                insuranceInfo = "INSURANCE123",
+                certifications = listOf("Licensed"),
+                rating = 4.5,
+                totalReviews = 10,
+                contractStart = "2024-01-01",
+                contractEnd = "2024-12-31",
+                isActive = true
             )
         )
         val mockResponse = VendorResponse(
@@ -109,11 +119,21 @@ class VendorRepositoryImplTest {
     @Test
     fun `getVendor should return success when API returns valid response`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
-            rating = 4.5
+            contactPerson = "John Doe",
+            phoneNumber = "1234567890",
+            email = "vendor1@example.com",
+            specialty = "Cleaning",
+            address = "123 Main St",
+            licenseNumber = "LICENSE123",
+            insuranceInfo = "INSURANCE123",
+            certifications = listOf("Licensed"),
+            rating = 4.5,
+            totalReviews = 10,
+            contractStart = "2024-01-01",
+            contractEnd = "2024-12-31",
+            isActive = true
         )
         val mockResponse = SingleVendorResponse(
             success = true,
@@ -149,11 +169,21 @@ class VendorRepositoryImplTest {
     @Test
     fun `createVendor should return success on valid input`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
-            rating = 4.5
+            contactPerson = "John Doe",
+            phoneNumber = "1234567890",
+            email = "vendor1@example.com",
+            specialty = "Cleaning",
+            address = "123 Main St",
+            licenseNumber = "LICENSE123",
+            insuranceInfo = "INSURANCE123",
+            certifications = listOf("Licensed"),
+            rating = 4.5,
+            totalReviews = 10,
+            contractStart = "2024-01-01",
+            contractEnd = "2024-12-31",
+            isActive = true
         )
         val mockResponse = SingleVendorResponse(
             success = true,
@@ -233,11 +263,21 @@ class VendorRepositoryImplTest {
     @Test
     fun `updateVendor should return success on valid update`() = runTest {
         val mockVendor = Vendor(
-            id = 1,
+            id = "1",
             name = "Updated Vendor 1",
-            service = "Updated Cleaning",
-            contact = "updated@example.com",
-            rating = 5.0
+            contactPerson = "Updated Person",
+            phoneNumber = "9876543210",
+            email = "updated@example.com",
+            specialty = "Updated Cleaning",
+            address = "456 Oak Ave",
+            licenseNumber = "UPDATED_LICENSE",
+            insuranceInfo = "UPDATED_INSURANCE",
+            certifications = listOf("Licensed"),
+            rating = 5.0,
+            totalReviews = 20,
+            contractStart = "2024-01-01",
+            contractEnd = "2024-12-31",
+            isActive = true
         )
         val mockResponse = SingleVendorResponse(
             success = true,
