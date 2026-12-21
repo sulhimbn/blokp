@@ -370,11 +370,11 @@ class FinancialCalculatorTest {
                 last_name = "Doe",
                 email = "john@example.com",
                 alamat = "Jl. Test 1",
-                iuran_perwarga = Int.MAX_VALUE - 1,  // Very large value that will cause overflow
+                iuran_perwarga = Int.MAX_VALUE / 2,
                 total_iuran_rekap = 0,
                 jumlah_iuran_bulanan = 0,
-                total_iuran_individu = 50,
-                pengeluaran_iuran_warga = 25,
+                total_iuran_individu = 0,
+                pengeluaran_iuran_warga = 0,
                 pemanfaatan_iuran = "Test",
                 avatar = ""
             ),
@@ -383,11 +383,24 @@ class FinancialCalculatorTest {
                 last_name = "Doe",
                 email = "jane@example.com",
                 alamat = "Jl. Test 2",
-                iuran_perwarga = 100,
+                iuran_perwarga = Int.MAX_VALUE / 2,
                 total_iuran_rekap = 0,
                 jumlah_iuran_bulanan = 0,
-                total_iuran_individu = 75,
-                pengeluaran_iuran_warga = 30,
+                total_iuran_individu = 0,
+                pengeluaran_iuran_warga = 0,
+                pemanfaatan_iuran = "Test",
+                avatar = ""
+            ),
+            DataItem(
+                first_name = "Bob",
+                last_name = "Smith",
+                email = "bob@example.com",
+                alamat = "Jl. Test 3",
+                iuran_perwarga = Int.MAX_VALUE / 2,
+                total_iuran_rekap = 0,
+                jumlah_iuran_bulanan = 0,
+                total_iuran_individu = 0,
+                pengeluaran_iuran_warga = 0,
                 pemanfaatan_iuran = "Test",
                 avatar = ""
             )

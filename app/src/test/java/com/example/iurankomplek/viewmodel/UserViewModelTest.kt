@@ -62,11 +62,7 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
+        val mockResponse = UserResponse(data = mockUsers)
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
 
         // When
@@ -95,11 +91,7 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
+        val mockResponse = UserResponse(data = mockUsers)
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
 
         // When
@@ -125,7 +117,7 @@ class UserViewModelTest {
         advanceUntilIdle()
         val state = viewModel.usersState.value
         assertTrue(state is UiState.Error)
-        assertEquals(errorMessage, (state as UiState.Error).message)
+        assertEquals(errorMessage, (state as UiState.Error).error)
     }
 
     @Test
@@ -146,11 +138,7 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
+        val mockResponse = UserResponse(data = mockUsers)
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
 
         // When
@@ -166,11 +154,7 @@ class UserViewModelTest {
     @Test
     fun `loadUsers should update state correctly for empty data`() = runTest {
         // Given
-        val mockResponse = UserResponse(
-            success = true,
-            message = "No users found",
-            data = emptyList()
-        )
+        val mockResponse = UserResponse(data = emptyList())
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
 
         // When

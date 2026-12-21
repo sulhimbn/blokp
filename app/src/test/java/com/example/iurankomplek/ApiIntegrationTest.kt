@@ -59,10 +59,7 @@ class ApiIntegrationTest {
             )
         )
         
-        val mockResponse = UserResponse(
-            status = "success",
-            data = mockUsers
-        )
+        val mockResponse = UserResponse(data = mockUsers)
         
         val responseJson = Gson().toJson(mockResponse)
         mockWebServer.enqueue(MockResponse()
@@ -96,7 +93,6 @@ class ApiIntegrationTest {
         assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
         val responseBody = responseReceived?.body()
         assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
         assert(responseBody?.data?.size == 1) { "Should have 1 user in response" }
         assert(responseBody?.data?.first()?.first_name == "John") { "First user should be John" }
     }
@@ -104,10 +100,7 @@ class ApiIntegrationTest {
     @Test
     fun `getUsers should handle empty response`() {
         // Given
-        val mockResponse = UserResponse(
-            status = "success",
-            data = emptyList()
-        )
+        val mockResponse = UserResponse(data = emptyList())
         
         val responseJson = Gson().toJson(mockResponse)
         mockWebServer.enqueue(MockResponse()
@@ -179,14 +172,19 @@ class ApiIntegrationTest {
     fun `getPemanfaatan should parse response correctly`() {
         // Given
         val mockPemanfaatanResponse = com.example.iurankomplek.model.PemanfaatanResponse(
-            status = "success",
             data = listOf(
-                com.example.iurankomplek.model.PemanfaatanItem(
-                    id = 1,
-                    name = "Maintenance Fund",
-                    amount = 1000000,
-                    date = "2023-01-01",
-                    description = "Monthly maintenance"
+                com.example.iurankomplek.model.DataItem(
+                    first_name = "Maintenance",
+                    last_name = "Fund",
+                    email = "maintenance@example.com",
+                    alamat = "Jl. Test 1",
+                    iuran_perwarga = 1000000,
+                    total_iuran_rekap = 3000000,
+                    jumlah_iuran_bulanan = 1000000,
+                    total_iuran_individu = 1000000,
+                    pengeluaran_iuran_warga = 200000,
+                    pemanfaatan_iuran = "Monthly maintenance",
+                    avatar = "https://example.com/avatar.jpg"
                 )
             )
         )
@@ -223,9 +221,8 @@ class ApiIntegrationTest {
         assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
         val responseBody = responseReceived?.body()
         assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
         assert(responseBody?.data?.size == 1) { "Should have 1 pemanfaatan item in response" }
-        assert(responseBody?.data?.first()?.name == "Maintenance Fund") { "First item should be Maintenance Fund" }
+        assert(responseBody?.data?.first()?.first_name == "Maintenance") { "First item should be Maintenance" }
     }
     
     @Test
@@ -233,12 +230,13 @@ class ApiIntegrationTest {
         // Given
         val mockAnnouncements = listOf(
             com.example.iurankomplek.model.Announcement(
-                id = 1,
+                id = "1",
                 title = "Community Meeting",
                 content = "Meeting at 7 PM",
-                author = "Admin",
-                timestamp = "2023-01-01T00:00:00Z",
-                priority = "high"
+                category = "general",
+                priority = "high",
+                createdAt = "2023-01-01T00:00:00Z",
+                readBy = emptyList()
             )
         )
         
