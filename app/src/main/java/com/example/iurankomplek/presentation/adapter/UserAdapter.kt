@@ -21,6 +21,9 @@ class UserAdapter(
 ):
     RecyclerView.Adapter<UserAdapter.ListViewHolder>(){
     
+    val usersList: List<DataItem>
+        get() = users.toList()
+    
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ListViewHolder(binding)

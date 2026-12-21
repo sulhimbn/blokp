@@ -2,21 +2,34 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.resetMain
+import org.junit.After
+import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.*
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PemanfaatanAdapterTest {
 
     private lateinit var adapter: PemanfaatanAdapter
     private lateinit var testData: MutableList<DataItem>
+    private val testScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @Before
     fun setup() {
+        Dispatchers.setMain(Dispatchers.Unconfined)
         testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
+        adapter = PemanfaatanAdapter(testData, testScope)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -29,8 +42,8 @@ class PemanfaatanAdapterTest {
         adapter.setPemanfaatan(newData)
 
         assertEquals(newData.size, adapter.itemCount)
-        assertEquals("Maintenance", adapter.pemanfaatan[0].pemanfaatan_iuran)
-        assertEquals("Utilities", adapter.pemanfaatan[1].pemanfaatan_iuran)
+        assertEquals("Maintenance", adapter.pemanfaatanList[0].pemanfaatan_iuran)
+        assertEquals("Utilities", adapter.pemanfaatanList[1].pemanfaatan_iuran)
     }
 
     @Test
@@ -46,9 +59,9 @@ class PemanfaatanAdapterTest {
     }
 
     @Test
-    fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
-        
+    fun `adapter should initialize with empty list using scope constructor`() {
+        val emptyAdapter = PemanfaatanAdapter(testScope)
+
         assertEquals(0, emptyAdapter.itemCount)
     }
 

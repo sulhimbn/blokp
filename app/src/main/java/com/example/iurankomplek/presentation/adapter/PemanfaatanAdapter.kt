@@ -20,6 +20,9 @@ class PemanfaatanAdapter(
     
     constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
     
+    val pemanfaatanList: List<DataItem>
+        get() = pemanfaatan.toList()
+    
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemPemanfaatanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ListViewHolder(binding)
