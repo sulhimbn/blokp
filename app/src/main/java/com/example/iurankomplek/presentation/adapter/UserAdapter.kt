@@ -19,8 +19,10 @@ class UserAdapter(
     private var users: MutableList<DataItem>,
     private val coroutineScope: CoroutineScope
 ):
-    RecyclerView.Adapter<UserAdapter.ListViewHolder>(){
-    
+    RecyclerView.Adapter<UserAdapter.ListViewHolder>() {
+
+    fun getItem(position: Int): DataItem? = users.getOrNull(position)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ListViewHolder(binding)

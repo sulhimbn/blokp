@@ -17,9 +17,11 @@ class PemanfaatanAdapter(
     private val coroutineScope: CoroutineScope
 ) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
-    
+
     constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
-    
+
+    fun getItem(position: Int): DataItem? = pemanfaatan.getOrNull(position)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemPemanfaatanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ListViewHolder(binding)

@@ -3,28 +3,28 @@ package com.example.iurankomplek.network
 import com.example.iurankomplek.data.api.models.PaymentResponse
 import com.example.iurankomplek.data.api.models.PaymentStatusResponse
 import com.example.iurankomplek.data.api.models.PaymentConfirmationResponse
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertNotNull
 import org.junit.Test
-import retrofit2.Call
-import kotlin.test.assertNotNull
+import retrofit2.Response
 
 class PaymentApiTest {
     @Test
-    fun `api service should have payment endpoints`() {
+    fun `api service should have payment endpoints`() = runBlocking {
         val apiService = ApiConfig.getApiService()
-        
-        // Test that the payment endpoints exist and return the correct types
-        val initiatePaymentCall: Call<PaymentResponse> = apiService.initiatePayment(
+
+        val initiatePaymentResponse: Response<PaymentResponse> = apiService.initiatePayment(
             amount = "10000",
             description = "Test payment",
             customerId = "test_user",
             paymentMethod = "CREDIT_CARD"
         )
-        assertNotNull(initiatePaymentCall)
-        
-        val getPaymentStatusCall: Call<PaymentStatusResponse> = apiService.getPaymentStatus("test_id")
-        assertNotNull(getPaymentStatusCall)
-        
-        val confirmPaymentCall: Call<PaymentConfirmationResponse> = apiService.confirmPayment("test_id")
-        assertNotNull(confirmPaymentCall)
+        assertNotNull(initiatePaymentResponse)
+
+        val getPaymentStatusResponse: Response<PaymentStatusResponse> = apiService.getPaymentStatus("test_id")
+        assertNotNull(getPaymentStatusResponse)
+
+        val confirmPaymentResponse: Response<PaymentConfirmationResponse> = apiService.confirmPayment("test_id")
+        assertNotNull(confirmPaymentResponse)
     }
 }

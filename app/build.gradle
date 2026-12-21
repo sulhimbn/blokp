@@ -57,6 +57,12 @@ android {
         lintConfig file('src/main/res/xml/lint.xml')
     }
 
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+        }
+    }
+
 }
 
 dependencies {

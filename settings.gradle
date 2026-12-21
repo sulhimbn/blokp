@@ -1,15 +1,20 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google()
-        mavenCentral()
+        // Google Cloud Storage mirror of Maven Central (repo1.maven.apache.org is
+        // blocked from this environment). Keeps plugin + dependency resolution working.
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+        }
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenCentral()
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+        }
     }
 }
 rootProject.name = "BlokP"

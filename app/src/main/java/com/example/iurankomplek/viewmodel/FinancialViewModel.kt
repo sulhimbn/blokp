@@ -47,6 +47,10 @@ class FinancialViewModel @Inject constructor(
     private val _financialState = MutableStateFlow<FinancialDataState>(FinancialDataState.Loading)
     val financialState: StateFlow<FinancialDataState> = _financialState
 
+    // Tracks whether a load is in flight so concurrent calls are coalesced while
+    // still allowing the initial load (the initial state is Loading).
+    private var isLoading = false
+
     init {
         observeEvents()
     }
@@ -66,7 +70,8 @@ class FinancialViewModel @Inject constructor(
     }
 
     fun loadFinancialData() {
-        if (_financialState.value is FinancialDataState.Loading) return
+        if (isLoading) return
+        isLoading = true
 
         viewModelScope.launch {
             _financialState.value = FinancialDataState.Loading
@@ -75,11 +80,13 @@ class FinancialViewModel @Inject constructor(
                     val items = response.data
                     val summary = calculateFinancialSummary(items)
                     _financialState.value = FinancialDataState.Success(response, summary)
+                    isLoading = false
                 }
                 .onFailure { exception ->
                     _financialState.value = FinancialDataState.Error(
                         exception.message ?: "Unknown error occurred"
                     )
+                    isLoading = false
                 }
         }
     }
