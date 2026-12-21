@@ -56,7 +56,6 @@ android {
         disable 'InvalidPackage', 'PrivateResource', 'GradleOverrides'
         lintConfig file('src/main/res/xml/lint.xml')
     }
-
 }
 
 dependencies {
