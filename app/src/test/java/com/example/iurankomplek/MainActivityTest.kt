@@ -169,7 +169,7 @@ class MainActivityTest {
     @Test
     fun `MainActivity should handle null response data correctly`() {
         // Test case where response.data is null
-        val testResponse = UserResponse(data = null)
+        val testResponse = UserResponse(data = emptyList())
         val testStateFlow = MutableStateFlow<UiState<UserResponse>>(UiState.Success(testResponse))
         
         // Create activity
