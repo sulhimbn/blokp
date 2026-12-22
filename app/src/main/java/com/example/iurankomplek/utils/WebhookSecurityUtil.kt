@@ -20,13 +20,16 @@ import kotlin.math.abs
 object WebhookSecurityUtil {
     private val TAG = Constants.Tags.WEBHOOK_RECEIVER
     
-    // Get webhook secret: prefer BuildConfig (CI/CD set) over Constants (placeholder)
+    // Get webhook secret: BuildConfig (CI/CD set) is required. Fails closed when unset
+    // so webhooks can never be verified with a publicly known placeholder.
     private val webhookSecret: String
-        get() = if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) {
-            BuildConfig.WEBHOOK_SECRET
-        } else {
-            Log.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
-            Constants.Security.WEBHOOK_SECRET_KEY
+        get() {
+            val secret = BuildConfig.WEBHOOK_SECRET
+            if (secret.isNotBlank()) return secret
+            throw IllegalStateException(
+                "WEBHOOK_SECRET is not configured. Set BuildConfig.WEBHOOK_SECRET via CI/CD secrets. " +
+                "Do not fall back to a placeholder secret in production."
+            )
         }
     
     /**

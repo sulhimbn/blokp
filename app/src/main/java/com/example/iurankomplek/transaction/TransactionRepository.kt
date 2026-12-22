@@ -67,7 +67,8 @@ class TransactionRepository @Inject constructor(
                     updatedAt = Calendar.getInstance().time
                 )
                 transactionDao.update(updatedTransaction)
-            }.onFailure { error ->
+            }
+            paymentResult.onFailure { error ->
                 val failedTransaction = transaction.copy(
                     status = PaymentStatus.FAILED,
                     updatedAt = Calendar.getInstance().time

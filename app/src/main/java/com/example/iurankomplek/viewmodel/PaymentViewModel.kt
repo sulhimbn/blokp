@@ -72,7 +72,8 @@ class PaymentViewModel @Inject constructor(
                     errorMessage = null
                 )
                 emitPaymentSuccess(transaction)
-            }.onFailure { error ->
+            }
+            result.onFailure { error ->
                 _uiState.value = _uiState.value.copy(
                     isProcessing = false,
                     errorMessage = error.message

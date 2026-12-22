@@ -4,8 +4,11 @@ import java.net.URL
 
 object DataValidator {
     fun sanitizeName(input: String?): String {
-        return input?.trim()?.takeIf { it.isNotBlank() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
-            ?: "Unknown"
+        return input?.trim()?.let { cleaned ->
+            // Remove HTML/script tags to prevent XSS
+            val withoutTags = cleaned.replace(Regex("<[^>]*>"), "")
+            withoutTags.takeIf { it.isNotBlank() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
+        } ?: "Unknown"
     }
     
     fun sanitizeEmail(input: String?): String {

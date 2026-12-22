@@ -10,31 +10,34 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import retrofit2.Response
+import kotlinx.coroutines.runBlocking
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
 class ApiIntegrationTest {
 
     private lateinit var mockWebServer: MockWebServer
-    private lateinit var apiService: ApiService
     private val gson = Gson()
 
     @Before
     fun setup() {
         mockWebServer = MockWebServer()
         mockWebServer.start(8080)
-        apiService = ApiConfig.getApiService()
+        // Wire ApiConfig to the local MockWebServer so tests hit the mock, not production.
+        ApiConfig.setBaseUrlForTest(mockWebServer.url("/").toString())
     }
 
     @After
     fun tearDown() {
         mockWebServer.shutdown()
+        ApiConfig.clearBaseUrlOverride()
     }
 
     @Test
-    fun `getUsers should parse response correctly`() {
+    fun `getUsers should parse response correctly`() = runBlocking {
         // Given
         val mockUsers = listOf(
             DataItem(
@@ -56,18 +59,15 @@ class ApiIntegrationTest {
             message = "Users fetched successfully",
             data = mockUsers
         )
-        
+
         val responseBody = gson.toJson(mockResponse)
-        val response = MockResponse()
+        mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
-            .setBody(responseBody)
-        
-        mockWebServer.enqueue(response)
+            .setBody(responseBody))
 
-        // When
-        val call = apiService.getUsers()
-        val result = call.execute()
+        // When (suspend fun called directly within runBlocking)
+        val result = ApiConfig.getApiService().getUsers()
 
         // Then
         assertTrue(result.isSuccessful)
@@ -82,44 +82,39 @@ class ApiIntegrationTest {
     }
 
     @Test
-    fun `getUsers should handle server error response`() {
+    fun `getUsers should handle server error response`() = runBlocking {
         // Given
-        val response = MockResponse()
+        mockWebServer.enqueue(MockResponse()
             .setResponseCode(500)
             .setHeader("Content-Type", "application/json")
-            .setBody("{\"error\": \"Internal server error\"}")
-        
-        mockWebServer.enqueue(response)
+            .setBody("{\"error\": \"Internal server error\"}"))
 
         // When
-        val call = apiService.getUsers()
-        val result = call.execute()
+        val result = ApiConfig.getApiService().getUsers()
 
         // Then
         assertFalse(result.isSuccessful)
         assertEquals(500, result.code())
+        assertNull(result.body())
     }
 
     @Test
-    fun `getUsers should handle empty response`() {
+    fun `getUsers should handle empty response`() = runBlocking {
         // Given
         val mockResponse = UserResponse(
             success = true,
             message = "No users found",
             data = emptyList()
         )
-        
+
         val responseBody = gson.toJson(mockResponse)
-        val response = MockResponse()
+        mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
-            .setBody(responseBody)
-        
-        mockWebServer.enqueue(response)
+            .setBody(responseBody))
 
         // When
-        val call = apiService.getUsers()
-        val result = call.execute()
+        val result = ApiConfig.getApiService().getUsers()
 
         // Then
         assertTrue(result.isSuccessful)
@@ -131,7 +126,7 @@ class ApiIntegrationTest {
     }
 
     @Test
-    fun `getPemanfaatan should parse financial response correctly`() {
+    fun `getPemanfaatan should parse financial response correctly`() = runBlocking {
         // Given
         val mockFinancialData = listOf(
             DataItem(
@@ -153,18 +148,15 @@ class ApiIntegrationTest {
             message = "Financial data fetched successfully",
             data = mockFinancialData
         )
-        
+
         val responseBody = gson.toJson(mockResponse)
-        val response = MockResponse()
+        mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
-            .setBody(responseBody)
-        
-        mockWebServer.enqueue(response)
+            .setBody(responseBody))
 
         // When
-        val call = apiService.getPemanfaatan()
-        val result = call.execute()
+        val result = ApiConfig.getApiService().getPemanfaatan()
 
         // Then
         assertTrue(result.isSuccessful)
@@ -178,21 +170,19 @@ class ApiIntegrationTest {
     }
 
     @Test
-    fun `getPemanfaatan should handle server error response`() {
+    fun `getPemanfaatan should handle server error response`() = runBlocking {
         // Given
-        val response = MockResponse()
+        mockWebServer.enqueue(MockResponse()
             .setResponseCode(404)
             .setHeader("Content-Type", "application/json")
-            .setBody("{\"error\": \"Not found\"}")
-        
-        mockWebServer.enqueue(response)
+            .setBody("{\"error\": \"Not found\"}"))
 
         // When
-        val call = apiService.getPemanfaatan()
-        val result = call.execute()
+        val result = ApiConfig.getApiService().getPemanfaatan()
 
         // Then
         assertFalse(result.isSuccessful)
         assertEquals(404, result.code())
+        assertNull(result.body())
     }
 }

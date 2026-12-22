@@ -43,13 +43,13 @@ class UserViewModel @Inject constructor(
 
         viewModelScope.launch {
             _usersState.value = UiState.Loading
-            userRepository.getUsers()
-                .onSuccess { response ->
-                    _usersState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
-                    _usersState.value = UiState.Error(exception.message ?: "Unknown error occurred")
-                }
+            val result = userRepository.getUsers()
+            result.onSuccess { response ->
+                _usersState.value = UiState.Success(response)
+            }
+            result.onFailure { exception ->
+                _usersState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+            }
         }
     }
 }

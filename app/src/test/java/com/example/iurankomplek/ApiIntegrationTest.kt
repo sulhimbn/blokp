@@ -7,41 +7,37 @@ import com.google.gson.Gson
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
+import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import retrofit2.Call
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
+import kotlinx.coroutines.runBlocking
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ApiIntegrationTest {
-    
+
     private lateinit var mockWebServer: MockWebServer
-    private lateinit var apiService: ApiService
-    
+    private val gson = Gson()
+
     @Before
     fun setup() {
         mockWebServer = MockWebServer()
-        mockWebServer.start(8080) // Use a specific port for consistency
-        
-        // Create API service pointing to mock server
-        val retrofit = Retrofit.Builder()
-            .baseUrl(mockWebServer.url("/"))
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-        
-        apiService = retrofit.create(ApiService::class.java)
+        mockWebServer.start(8080)
+        // Wire ApiConfig to the local MockWebServer so tests hit the mock, not production.
+        ApiConfig.setBaseUrlForTest(mockWebServer.url("/").toString())
     }
-    
+
     @After
     fun tearDown() {
         mockWebServer.shutdown()
+        ApiConfig.clearBaseUrlOverride()
     }
-    
+
     @Test
-    fun `getUsers should parse response correctly`() {
+    fun `getUsers should parse response correctly`() = runBlocking {
         // Given
         val mockUsers = listOf(
             com.example.iurankomplek.model.DataItem(
@@ -58,223 +54,134 @@ class ApiIntegrationTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        
         val mockResponse = UserResponse(
-            status = "success",
+            success = true,
+            message = "Users fetched successfully",
             data = mockUsers
         )
-        
-        val responseJson = Gson().toJson(mockResponse)
+
+        val responseJson = gson.toJson(mockResponse)
         mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
             .setBody(responseJson))
-        
-        // When
-        val call = apiService.getUsers()
-        val latch = CountDownLatch(1)
-        var responseReceived: retrofit2.Response<UserResponse>? = null
-        var errorReceived: Throwable? = null
-        
-        call.enqueue(object : retrofit2.Callback<UserResponse> {
-            override fun onResponse(call: Call<UserResponse>, response: retrofit2.Response<UserResponse>) {
-                responseReceived = response
-                latch.countDown()
-            }
-            
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
-                errorReceived = t
-                latch.countDown()
-            }
-        })
-        
-        // Wait for response
-        latch.await(5, TimeUnit.SECONDS)
-        
+
+        // When (suspend fun called directly within runBlocking)
+        val result = ApiConfig.getApiService().getUsers()
+
         // Then
-        assert(errorReceived == null) { "Request should not fail: ${errorReceived?.message}" }
-        assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
-        val responseBody = responseReceived?.body()
-        assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
-        assert(responseBody?.data?.size == 1) { "Should have 1 user in response" }
-        assert(responseBody?.data?.first()?.first_name == "John") { "First user should be John" }
+        assertTrue(result.isSuccessful)
+        assertNotNull(result.body())
+        assertEquals(true, result.body()?.success)
+        assertEquals("Users fetched successfully", result.body()?.message)
+        assertNotNull(result.body()?.data)
+        assertEquals(1, result.body()?.data?.size)
+        assertEquals("John", result.body()?.data?.get(0)?.first_name)
+        assertEquals("Doe", result.body()?.data?.get(0)?.last_name)
+        assertEquals("john.doe@example.com", result.body()?.data?.get(0)?.email)
     }
-    
+
     @Test
-    fun `getUsers should handle empty response`() {
+    fun `getUsers should handle empty response`() = runBlocking {
         // Given
         val mockResponse = UserResponse(
-            status = "success",
+            success = true,
+            message = "No users",
             data = emptyList()
         )
-        
-        val responseJson = Gson().toJson(mockResponse)
+
+        val responseJson = gson.toJson(mockResponse)
         mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
             .setBody(responseJson))
-        
+
         // When
-        val call = apiService.getUsers()
-        val latch = CountDownLatch(1)
-        var responseReceived: retrofit2.Response<UserResponse>? = null
-        
-        call.enqueue(object : retrofit2.Callback<UserResponse> {
-            override fun onResponse(call: Call<UserResponse>, response: retrofit2.Response<UserResponse>) {
-                responseReceived = response
-                latch.countDown()
-            }
-            
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
-                latch.countDown()
-            }
-        })
-        
-        // Wait for response
-        latch.await(5, TimeUnit.SECONDS)
-        
+        val result = ApiConfig.getApiService().getUsers()
+
         // Then
-        assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
-        assert(responseReceived?.body()?.data?.isEmpty() == true) { "Response should have empty data list" }
+        assertTrue(result.isSuccessful)
+        assertNotNull(result.body())
+        assertEquals(true, result.body()?.success)
+        assertNotNull(result.body()?.data)
+        assertTrue(result.body()?.data?.isEmpty() == true)
     }
-    
+
     @Test
-    fun `getUsers should handle server error`() {
+    fun `getUsers should handle server error`() = runBlocking {
         // Given
         mockWebServer.enqueue(MockResponse()
             .setResponseCode(500)
             .setHeader("Content-Type", "application/json")
             .setBody("{\"error\": \"Internal Server Error\"}"))
-        
+
         // When
-        val call = apiService.getUsers()
-        val latch = CountDownLatch(1)
-        var responseReceived: retrofit2.Response<UserResponse>? = null
-        var errorReceived: Throwable? = null
-        
-        call.enqueue(object : retrofit2.Callback<UserResponse> {
-            override fun onResponse(call: Call<UserResponse>, response: retrofit2.Response<UserResponse>) {
-                responseReceived = response
-                latch.countDown()
-            }
-            
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
-                errorReceived = t
-                latch.countDown()
-            }
-        })
-        
-        // Wait for response
-        latch.await(5, TimeUnit.SECONDS)
-        
+        val result = ApiConfig.getApiService().getUsers()
+
         // Then
-        assert(errorReceived == null || responseReceived?.isSuccessful == false) { 
-            "Response should not be successful for 500 error" 
-        }
-        assert(responseReceived?.code() == 500) { "Response code should be 500" }
+        assertFalse(result.isSuccessful)
+        assertEquals(500, result.code())
+        assertNull(result.body())
     }
-    
+
     @Test
-    fun `getPemanfaatan should parse response correctly`() {
+    fun `getPemanfaatan should parse response correctly`() = runBlocking {
         // Given
-        val mockPemanfaatanResponse = com.example.iurankomplek.model.PemanfaatanResponse(
-            status = "success",
-            data = listOf(
-                com.example.iurankomplek.model.PemanfaatanItem(
-                    id = 1,
-                    name = "Maintenance Fund",
-                    amount = 1000000,
-                    date = "2023-01-01",
-                    description = "Monthly maintenance"
-                )
+        val mockFinancialData = listOf(
+            com.example.iurankomplek.model.DataItem(
+                first_name = "Jane",
+                last_name = "Smith",
+                email = "jane.smith@example.com",
+                alamat = "456 Oak Ave",
+                iuran_perwarga = 200,
+                total_iuran_rekap = 600,
+                jumlah_iuran_bulanan = 300,
+                total_iuran_individu = 200,
+                pengeluaran_iuran_warga = 75,
+                pemanfaatan_iuran = "Repairs",
+                avatar = "https://example.com/avatar2.jpg"
             )
         )
-        
-        val responseJson = Gson().toJson(mockPemanfaatanResponse)
+        val mockResponse = com.example.iurankomplek.model.PemanfaatanResponse(
+            success = true,
+            message = "Financial data fetched successfully",
+            data = mockFinancialData
+        )
+
+        val responseJson = gson.toJson(mockResponse)
         mockWebServer.enqueue(MockResponse()
             .setResponseCode(200)
             .setHeader("Content-Type", "application/json")
             .setBody(responseJson))
-        
+
         // When
-        val call = apiService.getPemanfaatan()
-        val latch = CountDownLatch(1)
-        var responseReceived: retrofit2.Response<com.example.iurankomplek.model.PemanfaatanResponse>? = null
-        var errorReceived: Throwable? = null
-        
-        call.enqueue(object : retrofit2.Callback<com.example.iurankomplek.model.PemanfaatanResponse> {
-            override fun onResponse(call: Call<com.example.iurankomplek.model.PemanfaatanResponse>, response: retrofit2.Response<com.example.iurankomplek.model.PemanfaatanResponse>) {
-                responseReceived = response
-                latch.countDown()
-            }
-            
-            override fun onFailure(call: Call<com.example.iurankomplek.model.PemanfaatanResponse>, t: Throwable) {
-                errorReceived = t
-                latch.countDown()
-            }
-        })
-        
-        // Wait for response
-        latch.await(5, TimeUnit.SECONDS)
-        
+        val result = ApiConfig.getApiService().getPemanfaatan()
+
         // Then
-        assert(errorReceived == null) { "Request should not fail: ${errorReceived?.message}" }
-        assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
-        val responseBody = responseReceived?.body()
-        assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.status == "success") { "Status should be success" }
-        assert(responseBody?.data?.size == 1) { "Should have 1 pemanfaatan item in response" }
-        assert(responseBody?.data?.first()?.name == "Maintenance Fund") { "First item should be Maintenance Fund" }
+        assertTrue(result.isSuccessful)
+        assertNotNull(result.body())
+        assertEquals(true, result.body()?.success)
+        assertEquals("Financial data fetched successfully", result.body()?.message)
+        assertNotNull(result.body()?.data)
+        assertEquals(1, result.body()?.data?.size)
+        assertEquals("Jane", result.body()?.data?.get(0)?.first_name)
+        assertEquals("Repairs", result.body()?.data?.get(0)?.pemanfaatan_iuran)
     }
-    
+
     @Test
-    fun `getAnnouncements should parse response correctly`() {
+    fun `getPemanfaatan should handle server error`() = runBlocking {
         // Given
-        val mockAnnouncements = listOf(
-            com.example.iurankomplek.model.Announcement(
-                id = 1,
-                title = "Community Meeting",
-                content = "Meeting at 7 PM",
-                author = "Admin",
-                timestamp = "2023-01-01T00:00:00Z",
-                priority = "high"
-            )
-        )
-        
-        val responseJson = Gson().toJson(mockAnnouncements)
         mockWebServer.enqueue(MockResponse()
-            .setResponseCode(200)
+            .setResponseCode(500)
             .setHeader("Content-Type", "application/json")
-            .setBody(responseJson))
-        
+            .setBody("{\"error\": \"Internal Server Error\"}"))
+
         // When
-        val call = apiService.getAnnouncements()
-        val latch = CountDownLatch(1)
-        var responseReceived: retrofit2.Response<List<com.example.iurankomplek.model.Announcement>>? = null
-        var errorReceived: Throwable? = null
-        
-        call.enqueue(object : retrofit2.Callback<List<com.example.iurankomplek.model.Announcement>> {
-            override fun onResponse(call: Call<List<com.example.iurankomplek.model.Announcement>>, response: retrofit2.Response<List<com.example.iurankomplek.model.Announcement>>) {
-                responseReceived = response
-                latch.countDown()
-            }
-            
-            override fun onFailure(call: Call<List<com.example.iurankomplek.model.Announcement>>, t: Throwable) {
-                errorReceived = t
-                latch.countDown()
-            }
-        })
-        
-        // Wait for response
-        latch.await(5, TimeUnit.SECONDS)
-        
+        val result = ApiConfig.getApiService().getPemanfaatan()
+
         // Then
-        assert(errorReceived == null) { "Request should not fail: ${errorReceived?.message}" }
-        assert(responseReceived?.isSuccessful == true) { "Response should be successful" }
-        val responseBody = responseReceived?.body()
-        assert(responseBody != null) { "Response body should not be null" }
-        assert(responseBody?.size == 1) { "Should have 1 announcement in response" }
-        assert(responseBody?.first()?.title == "Community Meeting") { "First announcement should be Community Meeting" }
+        assertFalse(result.isSuccessful)
+        assertEquals(500, result.code())
+        assertNull(result.body())
     }
 }

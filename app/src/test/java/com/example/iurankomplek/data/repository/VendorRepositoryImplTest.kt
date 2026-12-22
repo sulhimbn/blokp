@@ -19,6 +19,7 @@ import org.mockito.Mockito.*
 import retrofit2.Response
 import retrofit2.HttpException
 import java.io.IOException
+import kotlin.optIn.OptIn
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VendorRepositoryImplTest {
@@ -41,22 +42,29 @@ class VendorRepositoryImplTest {
         Dispatchers.resetMain()
     }
 
+    private fun mockVendor(id: String = "1", name: String = "Vendor 1"): Vendor =
+        Vendor(
+            id = id,
+            name = name,
+            contactPerson = "Contact Person",
+            phoneNumber = "1234567890",
+            email = "vendor@example.com",
+            specialty = "Cleaning",
+            address = "123 Main St",
+            licenseNumber = "LIC123",
+            insuranceInfo = "INS123",
+            certifications = emptyList(),
+            rating = 4.5,
+            totalReviews = 10,
+            contractStart = "2024-01-01",
+            contractEnd = "2024-12-31",
+            isActive = true
+        )
+
     @Test
     fun `getVendors should return success when API returns valid response`() = runTest {
-        val mockData = listOf(
-            Vendor(
-                id = 1,
-                name = "Vendor 1",
-                service = "Cleaning",
-                contact = "vendor1@example.com",
-                rating = 4.5
-            )
-        )
-        val mockResponse = VendorResponse(
-            success = true,
-            message = "Vendors fetched successfully",
-            data = mockData
-        )
+        val mockData = listOf(mockVendor("1", "Vendor 1"))
+        val mockResponse = VendorResponse(data = mockData)
 
         `when`(apiService.getVendors()).thenReturn(Response.success(mockResponse))
 
@@ -95,7 +103,7 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `getVendors should return empty list successfully`() = runTest {
-        val mockResponse = VendorResponse(success = true, message = "No vendors", data = emptyList())
+        val mockResponse = VendorResponse(data = emptyList())
 
         `when`(apiService.getVendors()).thenReturn(Response.success(mockResponse))
 
@@ -108,18 +116,8 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `getVendor should return success when API returns valid response`() = runTest {
-        val mockVendor = Vendor(
-            id = 1,
-            name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
-            rating = 4.5
-        )
-        val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor fetched successfully",
-            data = mockVendor
-        )
+        val mockVendor = mockVendor("1", "Vendor 1")
+        val mockResponse = SingleVendorResponse(data = mockVendor)
 
         `when`(apiService.getVendor("1")).thenReturn(Response.success(mockResponse))
 
@@ -148,18 +146,8 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `createVendor should return success on valid input`() = runTest {
-        val mockVendor = Vendor(
-            id = 1,
-            name = "Vendor 1",
-            service = "Cleaning",
-            contact = "vendor1@example.com",
-            rating = 4.5
-        )
-        val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor created successfully",
-            data = mockVendor
-        )
+        val mockVendor = mockVendor("1", "Vendor 1")
+        val mockResponse = SingleVendorResponse(data = mockVendor)
 
         `when`(
             apiService.createVendor(
@@ -232,18 +220,8 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `updateVendor should return success on valid update`() = runTest {
-        val mockVendor = Vendor(
-            id = 1,
-            name = "Updated Vendor 1",
-            service = "Updated Cleaning",
-            contact = "updated@example.com",
-            rating = 5.0
-        )
-        val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor updated successfully",
-            data = mockVendor
-        )
+        val mockVendor = mockVendor("1", "Updated Vendor 1")
+        val mockResponse = SingleVendorResponse(data = mockVendor)
 
         `when`(
             apiService.updateVendor(
@@ -282,11 +260,7 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `getWorkOrders should return success when API returns valid response`() = runTest {
-        val mockResponse = WorkOrderResponse(
-            success = true,
-            message = "Work orders fetched successfully",
-            data = emptyList()
-        )
+        val mockResponse = WorkOrderResponse(data = emptyList())
 
         `when`(apiService.getWorkOrders()).thenReturn(Response.success(mockResponse))
 
@@ -297,11 +271,7 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `getWorkOrder should return success when API returns valid response`() = runTest {
-        val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Work order fetched successfully",
-            data = null
-        )
+        val mockResponse = SingleWorkOrderResponse(data = null)
 
         `when`(apiService.getWorkOrder("1")).thenReturn(Response.success(mockResponse))
 
@@ -312,31 +282,27 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `createWorkOrder should return success on valid input`() = runTest {
-        val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Work order created successfully",
-            data = null
-        )
+        val mockResponse = SingleWorkOrderResponse(data = null)
 
         `when`(
             apiService.createWorkOrder(
                 title = "Fix Leaking Pipe",
-                description = "Pipe is leaking in bathroom",
-                category = "Plumbing",
+                description = "Kitchen sink pipe is leaking",
+                category = "plumbing",
                 priority = "high",
-                propertyId = "prop1",
-                reporterId = "user1",
+                propertyId = "PROPERTY-001",
+                reporterId = "USER-001",
                 estimatedCost = 150.0
             )
         ).thenReturn(Response.success(mockResponse))
 
         val result = repository.createWorkOrder(
             title = "Fix Leaking Pipe",
-            description = "Pipe is leaking in bathroom",
-            category = "Plumbing",
+            description = "Kitchen sink pipe is leaking",
+            category = "plumbing",
             priority = "high",
-            propertyId = "prop1",
-            reporterId = "user1",
+            propertyId = "PROPERTY-001",
+            reporterId = "USER-001",
             estimatedCost = 150.0
         )
 
@@ -345,50 +311,34 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `assignVendorToWorkOrder should return success`() = runTest {
-        val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Vendor assigned successfully",
-            data = null
-        )
+        val mockResponse = SingleWorkOrderResponse(data = null)
 
         `when`(
             apiService.assignVendorToWorkOrder(
-                workOrderId = "wo1",
-                vendorId = "vendor1",
+                id = "1",
+                vendorId = "VENDOR-1",
                 scheduledDate = "2024-01-15"
             )
         ).thenReturn(Response.success(mockResponse))
 
-        val result = repository.assignVendorToWorkOrder(
-            workOrderId = "wo1",
-            vendorId = "vendor1",
-            scheduledDate = "2024-01-15"
-        )
+        val result = repository.assignVendorToWorkOrder("1", "VENDOR-1", "2024-01-15")
 
         assertTrue(result.isSuccess)
     }
 
     @Test
     fun `updateWorkOrderStatus should return success`() = runTest {
-        val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Status updated successfully",
-            data = null
-        )
+        val mockResponse = SingleWorkOrderResponse(data = null)
 
         `when`(
             apiService.updateWorkOrderStatus(
-                workOrderId = "wo1",
-                status = "in_progress",
-                notes = "Work started"
+                id = "1",
+                status = "completed",
+                notes = "Done"
             )
         ).thenReturn(Response.success(mockResponse))
 
-        val result = repository.updateWorkOrderStatus(
-            workOrderId = "wo1",
-            status = "in_progress",
-            notes = "Work started"
-        )
+        val result = repository.updateWorkOrderStatus("1", "completed", "Done")
 
         assertTrue(result.isSuccess)
     }

@@ -2,6 +2,7 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.data.repository.BaseRepository
 import com.example.iurankomplek.network.ApiConfig
+import com.example.iurankomplek.network.SecurityConfig
 import com.example.iurankomplek.utils.*
 import com.example.iurankomplek.viewmodel.BaseViewModel
 import org.junit.Test
@@ -20,10 +21,10 @@ class FoundationInfrastructureTest {
         val apiService = ApiConfig.getApiService()
         assertNotNull("API service should be created with security configuration", apiService)
         
-        // Verify timeouts are configured appropriately
-        val okHttpClient = ApiConfig::class.java.declaredMethods
-            .find { it.name == "getCertificatePinner" }
-        assertNotNull("Security configuration should be present", okHttpClient)
+        // Verify security configuration is present
+        val secureClient = SecurityConfig::class.java.declaredMethods
+            .find { it.name == "getSecureOkHttpClient" }
+        assertNotNull("Security configuration should be present", secureClient)
     }
 
     @Test
@@ -32,7 +33,7 @@ class FoundationInfrastructureTest {
         assertTrue("BaseRepository should extend interface", BaseRepository::class.java.isInterface)
         
         val methods = BaseRepository::class.java.declaredMethods
-        assertEquals("BaseRepository should have 5 required methods", 5, methods.size)
+        assertEquals("BaseRepository should have 6 required methods", 6, methods.size)
     }
 
     @Test

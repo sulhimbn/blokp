@@ -70,17 +70,17 @@ class FinancialViewModel @Inject constructor(
 
         viewModelScope.launch {
             _financialState.value = FinancialDataState.Loading
-            pemanfaatanRepository.getPemanfaatan()
-                .onSuccess { response ->
-                    val items = response.data
-                    val summary = calculateFinancialSummary(items)
-                    _financialState.value = FinancialDataState.Success(response, summary)
-                }
-                .onFailure { exception ->
-                    _financialState.value = FinancialDataState.Error(
-                        exception.message ?: "Unknown error occurred"
-                    )
-                }
+            val result = pemanfaatanRepository.getPemanfaatan()
+            result.onSuccess { response ->
+                val items = response.data
+                val summary = calculateFinancialSummary(items)
+                _financialState.value = FinancialDataState.Success(response, summary)
+            }
+            result.onFailure { exception ->
+                _financialState.value = FinancialDataState.Error(
+                    exception.message ?: "Unknown error occurred"
+                )
+            }
         }
     }
 

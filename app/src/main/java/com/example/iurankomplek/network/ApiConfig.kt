@@ -28,13 +28,31 @@ object ApiConfig {
     @Volatile
     private var apiServiceInstance: ApiService? = null
     
+    // Allows tests to override the base URL (e.g. to point at a local MockWebServer).
+    // Not used by production code paths.
+    @Volatile
+    private var baseUrlOverride: String? = null
+    
     fun getApiService(): ApiService {
         return apiServiceInstance ?: synchronized(this) {
             apiServiceInstance ?: createApiService().also { apiServiceInstance = it }
         }
     }
     
+    /** Override the base URL for tests and invalidate the cached Retrofit instance. */
+    fun setBaseUrlForTest(url: String) {
+        baseUrlOverride = url
+        apiServiceInstance = null
+    }
+    
+    /** Clear any test override and restore the default base URL. */
+    fun clearBaseUrlOverride() {
+        baseUrlOverride = null
+        apiServiceInstance = null
+    }
+    
     private fun createApiService(): ApiService {
+        val baseUrl = baseUrlOverride ?: BASE_URL
         val okHttpClient = if (!USE_MOCK_API) {
             // Use secure client for production
             SecurityConfig.getSecureOkHttpClient()
@@ -61,7 +79,7 @@ object ApiConfig {
         }
         
         val retrofit = Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(baseUrl)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
