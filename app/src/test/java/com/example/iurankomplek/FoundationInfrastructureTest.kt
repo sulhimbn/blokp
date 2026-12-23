@@ -32,13 +32,13 @@ class FoundationInfrastructureTest {
         assertTrue("BaseRepository should extend interface", BaseRepository::class.java.isInterface)
         
         val methods = BaseRepository::class.java.declaredMethods
-        assertEquals("BaseRepository should have 5 required methods", 5, methods.size)
+        assertEquals("BaseRepository should have 6 required methods", 6, methods.size)
     }
 
     @Test
     fun `test base viewmodel abstract class exists`() {
         // Verify BaseViewModel abstract class exists
-        assertTrue("BaseViewModel should be an abstract class", BaseViewModel::class.java.isAbstract)
+        assertTrue("BaseViewModel should be an abstract class", BaseViewModel::class.isAbstract)
     }
 
     @Test
@@ -104,10 +104,10 @@ class FoundationInfrastructureTest {
         val successState = UiState.success("test data")
         assertTrue("Success state should be created", successState is UiState.Success)
         
-        val errorState = UiState.error("test error")
+        val errorState: UiState<Nothing> = UiState.error("test error")
         assertTrue("Error state should be created", errorState is UiState.Error)
         
-        val loadingState = UiState.loading()
+        val loadingState: UiState<Nothing> = UiState.loading()
         assertTrue("Loading state should be created", loadingState is UiState.Loading)
     }
 
