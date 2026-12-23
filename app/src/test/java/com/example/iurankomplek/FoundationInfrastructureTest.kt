@@ -38,7 +38,8 @@ class FoundationInfrastructureTest {
     @Test
     fun `test base viewmodel abstract class exists`() {
         // Verify BaseViewModel abstract class exists
-        assertTrue("BaseViewModel should be an abstract class", BaseViewModel::class.java.isAbstract)
+        val modifiers = BaseViewModel::class.java.modifiers
+        assertTrue("BaseViewModel should be an abstract class", java.lang.reflect.Modifier.isAbstract(modifiers))
     }
 
     @Test
@@ -101,13 +102,13 @@ class FoundationInfrastructureTest {
     @Test
     fun `test UI state companion object functions`() {
         // Test that UiState companion object functions work correctly
-        val successState = UiState.success("test data")
-        assertTrue("Success state should be created", successState is UiState.Success)
+        val successState = UiState.success<String>("test data")
+        assertTrue("Success state should be created", successState is UiState.Success<*>)
         
-        val errorState = UiState.error("test error")
+        val errorState = UiState.error<String>("test error")
         assertTrue("Error state should be created", errorState is UiState.Error)
         
-        val loadingState = UiState.loading()
+        val loadingState = UiState.loading<String>()
         assertTrue("Loading state should be created", loadingState is UiState.Loading)
     }
 

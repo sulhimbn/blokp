@@ -2,49 +2,50 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.data.repository.TransactionRepository as TxnRepository
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.Mockito
-import org.mockito.junit.MockitoJUnitRunner
+import org.mockito.MockitoAnnotations
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(MockitoJUnitRunner::class)
 class FinancialViewModelTest {
 
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
     @Mock
-    private lateinit var pemanfaatanRepository: PemanfaatanRepository
-
+    private lateinit var mockPemanfaatanRepository: PemanfaatanRepository
     @Mock
-    private lateinit var eventBus: EventBus
+    private lateinit var mockEventBus: EventBus
+    @Mock
+    private lateinit var mockTransactionRepository: TxnRepository
 
-    private lateinit var viewModel: FinancialViewModel
-
-    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var viewModel: com.example.iurankomplek.viewmodel.FinancialViewModel
 
     @Before
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        MockitoAnnotations.openMocks(this)
+        viewModel = com.example.iurankomplek.viewmodel.FinancialViewModel(
+            pemanfaatanRepository = mockPemanfaatanRepository,
+            eventBus = mockEventBus,
+            transactionRepository = mockTransactionRepository
+        )
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
     }
 
     @Test
@@ -64,17 +65,13 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        val mockResponse = PemanfaatanResponse(data = mockData)
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
 
         val loadingState = viewModel.financialState.value
-        assertTrue(loadingState is FinancialDataState.Loading)
+        assertTrue(loadingState is com.example.iurankomplek.viewmodel.FinancialDataState.Loading)
     }
 
     @Test
@@ -94,19 +91,15 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        val mockResponse = PemanfaatanResponse(data = mockData)
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
 
         val state = viewModel.financialState.value
-        assertTrue(state is FinancialDataState.Success)
-        val successState = state as FinancialDataState.Success
+        assertTrue(state is com.example.iurankomplek.viewmodel.FinancialDataState.Success)
+        val successState = state as com.example.iurankomplek.viewmodel.FinancialDataState.Success
         assertEquals(mockResponse, successState.response)
         assertNotNull(successState.summary)
         assertTrue(successState.summary.isValid)
@@ -119,14 +112,14 @@ class FinancialViewModelTest {
     @Test
     fun `loadFinancialData should emit Error state when repository returns error`() = runTest {
         val errorMessage = "Network error occurred"
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.failure(IOException(errorMessage)))
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.failure(IOException(errorMessage)))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
 
         val state = viewModel.financialState.value
-        assertTrue(state is FinancialDataState.Error)
-        assertEquals(errorMessage, (state as FinancialDataState.Error).message)
+        assertTrue(state is com.example.iurankomplek.viewmodel.FinancialDataState.Error)
+        assertEquals(errorMessage, (state as com.example.iurankomplek.viewmodel.FinancialDataState.Error).message)
     }
 
     @Test
@@ -146,34 +139,26 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        val mockResponse = PemanfaatanResponse(data = mockData)
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
         viewModel.loadFinancialData()
 
-        Mockito.verify(pemanfaatanRepository).getPemanfaatan()
+        Mockito.verify(mockPemanfaatanRepository).getPemanfaatan()
     }
 
     @Test
     fun `loadFinancialData should handle empty data correctly`() = runTest {
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "No financial data found",
-            data = emptyList()
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        val mockResponse = PemanfaatanResponse(data = emptyList())
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
 
         val state = viewModel.financialState.value
-        assertTrue(state is FinancialDataState.Success)
-        val successState = state as FinancialDataState.Success
+        assertTrue(state is com.example.iurankomplek.viewmodel.FinancialDataState.Success)
+        val successState = state as com.example.iurankomplek.viewmodel.FinancialDataState.Success
         assertEquals(mockResponse, successState.response)
         assertTrue(successState.summary.isValid)
         assertEquals(0, successState.summary.totalIuranBulanan)
@@ -199,19 +184,15 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = invalidData
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        val mockResponse = PemanfaatanResponse(data = invalidData)
+        Mockito.`when`(mockPemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
 
         val state = viewModel.financialState.value
-        assertTrue(state is FinancialDataState.Success)
-        val successState = state as FinancialDataState.Success
+        assertTrue(state is com.example.iurankomplek.viewmodel.FinancialDataState.Success)
+        val successState = state as com.example.iurankomplek.viewmodel.FinancialDataState.Success
         assertFalse(successState.summary.isValid)
     }
 }

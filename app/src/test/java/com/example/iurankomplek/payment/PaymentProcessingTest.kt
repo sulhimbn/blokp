@@ -55,8 +55,8 @@ class PaymentProcessingTest {
         
         // Assert
         assertTrue(result.isSuccess)
-        verify(mockTransactionDao, times(2)).insert(any(Transaction::class.java)) // Once for initial, once for update
-        verify(mockTransactionDao).update(any(Transaction::class.java))
+        verify(mockTransactionDao, times(1)).insert(any(Transaction::class.java)) // Once for initial insert
+        verify(mockTransactionDao).update(any(Transaction::class.java)) // Once for status update
     }
 
     @Test
