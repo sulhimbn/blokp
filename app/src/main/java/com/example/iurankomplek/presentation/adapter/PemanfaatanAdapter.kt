@@ -18,6 +18,8 @@ class PemanfaatanAdapter(
 ) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
     
+    val currentPemanfaatan: List<DataItem> get() = pemanfaatan
+    
     constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {

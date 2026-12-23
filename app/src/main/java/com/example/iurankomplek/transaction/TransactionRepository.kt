@@ -12,7 +12,7 @@ import java.math.BigDecimal
 import java.util.Calendar
 import javax.inject.Inject
 
-class TransactionRepository @Inject constructor(
+open class TransactionRepository @Inject constructor(
     private val paymentGateway: PaymentGateway,
     private val transactionDao: TransactionDao
 ) : TransactionRepositoryInterface {

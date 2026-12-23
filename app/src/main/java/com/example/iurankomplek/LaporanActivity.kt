@@ -182,7 +182,7 @@ class LaporanActivity : BaseActivity() {
                         binding.progressBar.visibility = View.GONE
                         binding.swipeRefreshLayout.isRefreshing = false
                         
-                        state.response.data.let { dataArray ->
+                        (state.response.data ?: emptyList()).let { dataArray ->
                             if (dataArray.isEmpty()) {
                                 Toast.makeText(this@LaporanActivity, getString(R.string.no_financial_data_available), Constants.Toast.DURATION_LONG).show()
                                 return@let

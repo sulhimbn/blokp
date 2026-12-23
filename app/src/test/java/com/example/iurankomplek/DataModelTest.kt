@@ -121,8 +121,8 @@ class DataModelTest {
         )
         val userResponse = UserResponse(listOf(dataItem))
 
-        assertEquals(1, userResponse.data.size)
-        assertEquals("john.doe@example.com", userResponse.data[0].email)
+        assertEquals(1, userResponse.data!!.size)
+        assertEquals("john.doe@example.com", userResponse.data!![0].email)
     }
 
     @Test
@@ -142,24 +142,24 @@ class DataModelTest {
         )
         val pemanfaatanResponse = PemanfaatanResponse(listOf(dataItem))
 
-        assertEquals(1, pemanfaatanResponse.data.size)
-        assertEquals("Maintenance", pemanfaatanResponse.data[0].pemanfaatan_iuran)
+        assertEquals(1, pemanfaatanResponse.data!!.size)
+        assertEquals("Maintenance", pemanfaatanResponse.data!![0].pemanfaatan_iuran)
     }
 
     @Test
     fun `UserResponse should handle empty data list`() {
         val userResponse = UserResponse(emptyList())
 
-        assertEquals(0, userResponse.data.size)
-        assertTrue(userResponse.data.isEmpty())
+        assertEquals(0, userResponse.data!!.size)
+        assertTrue(userResponse.data!!.isEmpty())
     }
 
     @Test
     fun `PemanfaatanResponse should handle empty data list`() {
         val pemanfaatanResponse = PemanfaatanResponse(emptyList())
 
-        assertEquals(0, pemanfaatanResponse.data.size)
-        assertTrue(pemanfaatanResponse.data.isEmpty())
+        assertEquals(0, pemanfaatanResponse.data!!.size)
+        assertTrue(pemanfaatanResponse.data!!.isEmpty())
     }
 
     @Test

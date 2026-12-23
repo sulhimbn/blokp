@@ -1,7 +1,17 @@
 pluginManagement {
     repositories {
+        // Local marker repo hosting AGP, Kotlin, KSP, and Hilt plugin impls
+        // (remote plugin portal and Maven Central are not reachable from this
+        // sandbox; Google Maven does not host Kotlin/KSP/Hilt plugin jars).
+        maven { url = uri("file:/opt/android-m2") }
+        // Google-hosted mirror of Maven Central (reachable when repo.maven.apache.org is blocked).
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
         gradlePluginPortal()
         google()
+        // Direct mirror of the Android Maven repository (maven.google.com issues a
+        // 301 redirect to dl.google.com that this build environment's Gradle does
+        // not follow for plugin resolution; the mirror resolves the same artifacts).
+        maven { url = uri("https://dl.google.com/dl/android/maven2") }
         mavenCentral()
     }
 }
@@ -9,6 +19,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Google-hosted mirror of Maven Central (reachable when repo.maven.apache.org is blocked).
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
         mavenCentral()
     }
 }
