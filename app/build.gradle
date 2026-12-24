@@ -8,6 +8,14 @@ plugins {
 android {
     namespace 'com.example.iurankomplek'
     compileSdk 34
+    testOptions {
+        unitTests.returnDefaultValues true
+        unitTests.all {
+            filter {
+                excludeTestsMatching "*Kt"
+            }
+        }
+    }
 
     defaultConfig {
         applicationId "com.example.blokp"

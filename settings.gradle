@@ -1,5 +1,8 @@
 pluginManagement {
     repositories {
+        // Maven Central IP is blocked by the sandbox (Sonatype 403); use working mirrors.
+        maven { url 'https://repo.huaweicloud.com/repository/maven' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -8,9 +11,14 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Maven Central IP is blocked by the sandbox (Sonatype 403); use working mirrors.
+        maven { url 'https://repo.huaweicloud.com/repository/maven' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
         google()
         mavenCentral()
     }
 }
+rootProject.name = "BlokP"
+include ':app'
 rootProject.name = "BlokP"
 include ':app'

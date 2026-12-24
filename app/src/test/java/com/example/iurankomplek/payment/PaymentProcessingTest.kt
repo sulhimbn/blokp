@@ -55,8 +55,8 @@ class PaymentProcessingTest {
         
         // Assert
         assertTrue(result.isSuccess)
-        verify(mockTransactionDao, times(2)).insert(any(Transaction::class.java)) // Once for initial, once for update
-        verify(mockTransactionDao).update(any(Transaction::class.java))
+        verify(mockTransactionDao, times(2)).insert(any()) // Once for initial, once for update
+        verify(mockTransactionDao).update(any())
     }
 
     @Test
@@ -77,8 +77,8 @@ class PaymentProcessingTest {
         
         // Assert
         assertTrue(result.isFailure)
-        verify(mockTransactionDao, times(1)).insert(any(Transaction::class.java)) // Initial insert
-        verify(mockTransactionDao).update(any(Transaction::class.java)) // Status update to FAILED
+        verify(mockTransactionDao, times(1)).insert(any()) // Initial insert
+        verify(mockTransactionDao).update(any()) // Status update to FAILED
     }
 
     @Test
@@ -146,7 +146,7 @@ class PaymentProcessingTest {
 
         // Assert
         assertTrue(result.isSuccess)
-        verify(mockTransactionDao).update(any(Transaction::class.java))
+        verify(mockTransactionDao).update(any())
     }
 
     @Test

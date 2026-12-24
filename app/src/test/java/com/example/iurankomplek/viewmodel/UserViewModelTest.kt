@@ -2,11 +2,16 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.UserRepository
+import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
+import com.example.iurankomplek.model.User
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.utils.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -14,8 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mock
-import org.mockito.Mockito
 import org.mockito.junit.MockitoJUnitRunner
 import java.io.IOException
 
@@ -26,9 +29,6 @@ class UserViewModelTest {
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
-    @Mock
-    private lateinit var userRepository: UserRepository
-
     private lateinit var viewModel: UserViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -36,12 +36,15 @@ class UserViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = UserViewModel(userRepository)
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private fun viewModelWith(repository: UserRepository): UserViewModel {
+        return UserViewModel(repository, EventBus())
     }
 
     @Test
@@ -62,12 +65,8 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        val repository = FakeUserRepository(Result.success(UserResponse(data = mockUsers)))
+        viewModel = viewModelWith(repository)
 
         // When
         viewModel.loadUsers()
@@ -95,12 +94,9 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        val mockResponse = UserResponse(data = mockUsers)
+        val repository = FakeUserRepository(Result.success(mockResponse))
+        viewModel = viewModelWith(repository)
 
         // When
         viewModel.loadUsers()
@@ -116,7 +112,8 @@ class UserViewModelTest {
     fun `loadUsers should emit Error state when repository returns error`() = runTest {
         // Given
         val errorMessage = "Network error occurred"
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.failure(IOException(errorMessage)))
+        val repository = FakeUserRepository(Result.failure(IOException(errorMessage)))
+        viewModel = viewModelWith(repository)
 
         // When
         viewModel.loadUsers()
@@ -125,7 +122,7 @@ class UserViewModelTest {
         advanceUntilIdle()
         val state = viewModel.usersState.value
         assertTrue(state is UiState.Error)
-        assertEquals(errorMessage, (state as UiState.Error).message)
+        assertEquals(errorMessage, (state as UiState.Error).error)
     }
 
     @Test
@@ -146,32 +143,26 @@ class UserViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockUsers
-        )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        val mockResponse = UserResponse(data = mockUsers)
+        val repository = FakeUserRepository(Result.success(mockResponse))
+        viewModel = viewModelWith(repository)
 
         // When
         viewModel.loadUsers()
         // Try to call loadUsers again while the first one is still in progress
         viewModel.loadUsers()
+        advanceUntilIdle()
 
         // Then
         // Verify that userRepository.getUsers() was only called once
-        Mockito.verify(userRepository).getUsers()
+        assertEquals(1, repository.getUsersCallCount)
     }
 
     @Test
     fun `loadUsers should update state correctly for empty data`() = runTest {
         // Given
-        val mockResponse = UserResponse(
-            success = true,
-            message = "No users found",
-            data = emptyList()
-        )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        val repository = FakeUserRepository(Result.success(UserResponse(data = emptyList())))
+        viewModel = viewModelWith(repository)
 
         // When
         viewModel.loadUsers()
@@ -180,7 +171,30 @@ class UserViewModelTest {
         advanceUntilIdle()
         val state = viewModel.usersState.value
         assertTrue(state is UiState.Success)
-        assertEquals(mockResponse, (state as UiState.Success).data)
-        assertTrue((state as UiState.Success).data.data?.isEmpty() == true)
+        val successState = state as UiState.Success
+        assertEquals(UserResponse(data = emptyList()), successState.data)
+        assertTrue((successState.data as UserResponse).data.isEmpty())
+    }
+
+    /** Fake repository that records how many times getUsers was invoked. */
+    private class FakeUserRepository(private val result: Result<UserResponse>) : UserRepository {
+        var getUsersCallCount = 0
+
+        override suspend fun getUsers(): Result<UserResponse> {
+            getUsersCallCount++
+            delay(100)
+            return result
+        }
+
+        init {
+            // `Result` here resolves to kotlin.Result (stdlib), matching UserRepository.
+        }
+
+        override suspend fun login(email: String, password: String): Result<User> =
+            Result.failure(Exception("not used"))
+
+        override suspend fun logout(): Result<Unit> = Result.success(Unit)
+
+        override fun getCurrentUserFlow(): Flow<User?> = flow { emit(null) }
     }
 }

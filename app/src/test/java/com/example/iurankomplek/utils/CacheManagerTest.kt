@@ -1,6 +1,7 @@
 package com.example.iurankomplek.utils
 
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
@@ -12,10 +13,13 @@ import java.lang.reflect.Field
  */
 class CacheManagerTest {
 
+
     @Before
     fun setUp() {
         // Reset singleton instance before each test to ensure test isolation
         resetCacheManagerInstance()
+    }
+
     }
 
     private fun resetCacheManagerInstance() {
@@ -312,4 +316,3 @@ class CacheManagerTest {
         val name: String,
         val value: Int
     )
-}
