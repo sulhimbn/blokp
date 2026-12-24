@@ -19,11 +19,10 @@ class FoundationInfrastructureTest {
         // Verify certificate pinning is configured
         val apiService = ApiConfig.getApiService()
         assertNotNull("API service should be created with security configuration", apiService)
-        
-        // Verify timeouts are configured appropriately
-        val okHttpClient = ApiConfig::class.java.declaredMethods
-            .find { it.name == "getCertificatePinner" }
-        assertNotNull("Security configuration should be present", okHttpClient)
+
+        // Verify security config provides a secure OkHttp client
+        val secureClient = com.example.iurankomplek.network.SecurityConfig.getSecureOkHttpClient()
+        assertNotNull("Security configuration should provide a secure OkHttp client", secureClient)
     }
 
     @Test
@@ -32,7 +31,7 @@ class FoundationInfrastructureTest {
         assertTrue("BaseRepository should extend interface", BaseRepository::class.java.isInterface)
         
         val methods = BaseRepository::class.java.declaredMethods
-        assertEquals("BaseRepository should have 5 required methods", 5, methods.size)
+        assertEquals("BaseRepository should have 6 required methods", 6, methods.size)
     }
 
     @Test
