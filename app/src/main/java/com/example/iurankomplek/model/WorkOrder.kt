@@ -1,23 +1,23 @@
 package com.example.iurankomplek.model
 
 data class WorkOrder(
-    val id: String,
-    val title: String,
-    val description: String,
-    val category: String, // plumbing, electrical, etc.
-    val priority: String, // low, medium, high, urgent
-    val status: String, // pending, assigned, in_progress, completed, cancelled
-    val vendorId: String?,
-    val vendorName: String?,
-    val assignedAt: String?,
-    val scheduledDate: String?,
-    val completedAt: String?,
-    val estimatedCost: Double,
-    val actualCost: Double,
-    val propertyId: String, // associated property or area
-    val reporterId: String, // who reported the issue
-    val createdAt: String,
-    val updatedAt: String,
-    val attachments: List<String>, // photo URLs or document links
-    val notes: List<String>
+    val id: String = "",
+    val title: String = "",
+    val description: String = "",
+    val category: String = "",
+    val priority: String = "",
+    val status: String = "",
+    val vendorId: String? = null,
+    val vendorName: String? = null,
+    val assignedAt: String? = null,
+    val scheduledDate: String? = null,
+    val completedAt: String? = null,
+    val estimatedCost: Double = 0.0,
+    val actualCost: Double = 0.0,
+    val propertyId: String = "",
+    val reporterId: String = "",
+    val createdAt: String = "",
+    val updatedAt: String = "",
+    val attachments: List<String> = emptyList(),
+    val notes: List<String> = emptyList()
 )

@@ -2,8 +2,6 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.UserAdapter
-
-import com.example.iurankomplek.model.DataItem
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*

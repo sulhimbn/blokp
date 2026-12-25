@@ -1,8 +1,11 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google()
         mavenCentral()
+        // Sandbox mirror of Maven Central (repo.maven.apache.org blocks this IP).
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+        }
     }
 }
 dependencyResolutionManagement {
@@ -10,6 +13,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+        }
     }
 }
 rootProject.name = "BlokP"

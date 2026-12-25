@@ -6,6 +6,7 @@ import com.example.iurankomplek.utils.*
 import com.example.iurankomplek.viewmodel.BaseViewModel
 import org.junit.Test
 import org.junit.Assert.*
+import java.lang.reflect.Modifier
 import java.util.concurrent.TimeUnit
 
 /**
@@ -38,7 +39,7 @@ class FoundationInfrastructureTest {
     @Test
     fun `test base viewmodel abstract class exists`() {
         // Verify BaseViewModel abstract class exists
-        assertTrue("BaseViewModel should be an abstract class", BaseViewModel::class.java.isAbstract)
+        assertTrue("BaseViewModel should be an abstract class", Modifier.isAbstract(BaseViewModel::class.java.modifiers))
     }
 
     @Test
@@ -101,13 +102,13 @@ class FoundationInfrastructureTest {
     @Test
     fun `test UI state companion object functions`() {
         // Test that UiState companion object functions work correctly
-        val successState = UiState.success("test data")
+        val successState: UiState<String> = UiState.success("test data")
         assertTrue("Success state should be created", successState is UiState.Success)
         
-        val errorState = UiState.error("test error")
+        val errorState: UiState<String> = UiState.error("test error")
         assertTrue("Error state should be created", errorState is UiState.Error)
         
-        val loadingState = UiState.loading()
+        val loadingState: UiState<String> = UiState.loading()
         assertTrue("Loading state should be created", loadingState is UiState.Loading)
     }
 

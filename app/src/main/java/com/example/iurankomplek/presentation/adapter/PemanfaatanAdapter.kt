@@ -7,18 +7,15 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.iurankomplek.databinding.ItemPemanfaatanBinding
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.utils.DataValidator
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-class PemanfaatanAdapter(
-    private var pemanfaatan: MutableList<DataItem>,
-    private val coroutineScope: CoroutineScope
-) :
+class PemanfaatanAdapter(items: List<DataItem>) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
-    
-    constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
+
+    private val pemanfaatanList: MutableList<DataItem> = items.toMutableList()
+
+    val pemanfaatan: List<DataItem> get() = pemanfaatanList
+
+    constructor() : this(emptyList())
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemPemanfaatanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -26,22 +23,17 @@ class PemanfaatanAdapter(
     }
     
     fun setPemanfaatan(dataItems: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
-            val diffCallback = PemanfaatanDiffCallback(this@PemanfaatanAdapter.pemanfaatan, dataItems)
-            val diffResult = DiffUtil.calculateDiff(diffCallback)
-            
-            withContext(Dispatchers.Main) {
-                this@PemanfaatanAdapter.pemanfaatan.clear()
-                this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
-                diffResult.dispatchUpdatesTo(this@PemanfaatanAdapter)
-            }
-        }
+        val diffCallback = PemanfaatanDiffCallback(pemanfaatanList, dataItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        pemanfaatanList.clear()
+        pemanfaatanList.addAll(dataItems)
+        diffResult.dispatchUpdatesTo(this)
     }
     
-    override fun getItemCount(): Int = pemanfaatan.size
+    override fun getItemCount(): Int = pemanfaatanList.size
     
     override fun onBindViewHolder(holder: ListViewHolder, position: Int) {
-        val item = pemanfaatan[position]
+        val item = pemanfaatanList[position]
         holder.binding.itemPemanfaatan.text = "-" + DataValidator.sanitizePemanfaatan(item.pemanfaatan_iuran) + ":"
         // Validate that financial values are non-negative before displaying and apply security formatting
         val pengeluaranValue = if (item.pengeluaran_iuran_warga >= 0) item.pengeluaran_iuran_warga else 0

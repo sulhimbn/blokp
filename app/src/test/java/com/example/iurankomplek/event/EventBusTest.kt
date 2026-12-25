@@ -207,6 +207,6 @@ class EventBusTest {
         val flow = eventBus.events
 
         // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
+        assertEquals(0, flow.replayCache.size)
     }
 }

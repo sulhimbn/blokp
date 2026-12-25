@@ -45,7 +45,7 @@ class LaporanActivity : BaseActivity() {
 
         reportExporter = ReportExporter(this)
 
-        adapter = PemanfaatanAdapter(mutableListOf(), lifecycleScope)
+        adapter = PemanfaatanAdapter(mutableListOf())
         summaryAdapter = LaporanSummaryAdapter()
         
         binding.rvLaporan.layoutManager = LinearLayoutManager(this)

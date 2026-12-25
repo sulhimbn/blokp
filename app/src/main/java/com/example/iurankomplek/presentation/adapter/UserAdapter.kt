@@ -10,16 +10,13 @@ import com.example.iurankomplek.databinding.ItemListBinding
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.utils.ImageLoader
 import com.example.iurankomplek.utils.DataValidator
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-class UserAdapter(
-    private var users: MutableList<DataItem>,
-    private val coroutineScope: CoroutineScope
-):
+class UserAdapter(users: List<DataItem>) :
     RecyclerView.Adapter<UserAdapter.ListViewHolder>(){
+
+    private val usersList: MutableList<DataItem> = users.toMutableList()
+
+    val users: List<DataItem> get() = usersList
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -27,16 +24,11 @@ class UserAdapter(
     }
     
     fun setUsers(newUsers: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
-            val diffCallback = UserDiffCallback(this@UserAdapter.users, newUsers)
-            val diffResult = DiffUtil.calculateDiff(diffCallback)
-            
-            withContext(Dispatchers.Main) {
-                this@UserAdapter.users.clear()
-                this@UserAdapter.users.addAll(newUsers)
-                diffResult.dispatchUpdatesTo(this@UserAdapter)
-            }
-        }
+        val diffCallback = UserDiffCallback(usersList, newUsers)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        usersList.clear()
+        usersList.addAll(newUsers)
+        diffResult.dispatchUpdatesTo(this)
     }
     
      fun addUser(newUser: DataItem?) {
@@ -46,22 +38,22 @@ class UserAdapter(
              val firstName = user.first_name ?: ""
              val lastName = user.last_name ?: ""
              if (email.isNotBlank() && (firstName.isNotBlank() || lastName.isNotBlank())) {
-                 users.add(user)
-                 notifyItemInserted(users.lastIndex)
+                 usersList.add(user)
+                 notifyItemInserted(usersList.lastIndex)
              }
          }
      }
     
     fun clear(){
-        val size = users.size
-        users.clear()
+        val size = usersList.size
+        usersList.clear()
         notifyItemRangeRemoved(0, size)
     }
     
-    override fun getItemCount(): Int = users.size
+    override fun getItemCount(): Int = usersList.size
     
      override fun onBindViewHolder(holder: ListViewHolder, position: Int){
-          val user = users[position]
+          val user = usersList[position]
           
           // Load avatar image with proper caching and error handling using ImageLoader
           ImageLoader.loadCircularImage(
