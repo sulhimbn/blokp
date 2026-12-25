@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -16,15 +15,13 @@ import com.example.iurankomplek.presentation.adapter.AnnouncementAdapter
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.AnnouncementViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class AnnouncementsFragment : Fragment() {
 
     private lateinit var adapter: AnnouncementAdapter
     private lateinit var binding: FragmentAnnouncementsBinding
-    private val viewModel: AnnouncementViewModel by viewModels()
+    private val viewModel: AnnouncementViewModel = AnnouncementViewModel()
 
     override fun onCreateView(
         inflater: LayoutInflater,

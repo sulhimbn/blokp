@@ -6,12 +6,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.iurankomplek.payment.MockPaymentGateway
 import com.example.iurankomplek.payment.PaymentStatus
 import com.example.iurankomplek.presentation.adapter.TransactionHistoryAdapter
-import com.example.iurankomplek.transaction.TransactionDatabase
 import com.example.iurankomplek.databinding.ActivityTransactionHistoryBinding
 import com.example.iurankomplek.transaction.TransactionRepository
-
 import com.example.iurankomplek.utils.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -32,11 +31,8 @@ class TransactionHistoryActivity : AppCompatActivity() {
     }
 
     private fun setupTransactionHistory() {
-        // Initialize the repository
-        val transactionDatabase = TransactionDatabase.getDatabase(this)
-        val transactionDao = transactionDatabase.transactionDao()
-        val mockPaymentGateway = com.example.iurankomplek.payment.MockPaymentGateway()
-        transactionRepository = TransactionRepository(mockPaymentGateway, transactionDao)
+        val mockPaymentGateway = MockPaymentGateway()
+        transactionRepository = TransactionRepository(mockPaymentGateway)
 
         // Initialize the adapter with injected repository and lifecycleScope (Fixes Issue #225: Memory Leak)
         transactionAdapter = TransactionHistoryAdapter(transactionRepository, lifecycleScope)

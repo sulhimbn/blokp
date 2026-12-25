@@ -3,25 +3,29 @@ package com.example.iurankomplek
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.iurankomplek.data.repository.UserRepositoryImpl
 import com.example.iurankomplek.databinding.ActivityMainBinding
+import com.example.iurankomplek.event.EventBus
+import com.example.iurankomplek.network.ApiConfig
 import com.example.iurankomplek.presentation.adapter.UserAdapter
+import com.example.iurankomplek.session.UserSessionManager
 import com.example.iurankomplek.ui.component.UserSearchFilterViewModel
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.UserViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class MainActivity : BaseActivity() {
     private lateinit var adapter: UserAdapter
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: UserViewModel by viewModels()
-    private val searchFilterViewModel: UserSearchFilterViewModel by viewModels()
+    private val eventBus = EventBus()
+    private val sessionManager = UserSessionManager(this)
+    private val userRepository = UserRepositoryImpl(ApiConfig.getApiService(), sessionManager)
+    private val viewModel: UserViewModel = UserViewModel(userRepository, eventBus)
+    private val searchFilterViewModel: UserSearchFilterViewModel = UserSearchFilterViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

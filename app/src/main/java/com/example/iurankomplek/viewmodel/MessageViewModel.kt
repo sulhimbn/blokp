@@ -5,14 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.iurankomplek.model.Message
 import com.example.iurankomplek.network.ApiConfig
 import com.example.iurankomplek.utils.UiState
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class MessageViewModel @Inject constructor() : ViewModel() {
+class MessageViewModel constructor() : ViewModel() {
 
     private val _messagesState = MutableStateFlow<UiState<List<Message>>>(UiState.Loading)
     val messagesState: StateFlow<UiState<List<Message>>> = _messagesState

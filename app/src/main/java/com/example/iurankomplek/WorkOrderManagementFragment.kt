@@ -6,25 +6,26 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.iurankomplek.data.repository.VendorRepositoryImpl
+import com.example.iurankomplek.network.ApiConfig
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.VendorViewModel
 import com.example.iurankomplek.presentation.adapter.WorkOrderAdapter
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class WorkOrderManagementFragment : Fragment() {
     
     private lateinit var workOrderRecyclerView: RecyclerView
     private lateinit var workOrderAdapter: WorkOrderAdapter
-    private val viewModel: VendorViewModel by viewModels()
+    private val viewModel: VendorViewModel = VendorViewModel(
+        VendorRepositoryImpl(ApiConfig.getApiService())
+    )
     
     override fun onCreateView(
         inflater: LayoutInflater,

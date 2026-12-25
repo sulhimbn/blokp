@@ -1,16 +1,13 @@
 package com.example.iurankomplek.transaction
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import com.example.iurankomplek.payment.PaymentMethod
 import com.example.iurankomplek.payment.PaymentStatus
 import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Date
 
-@Entity(tableName = "transactions")
 data class Transaction(
-    @PrimaryKey val id: String,
+    val id: String,
     val userId: String,
     val amount: BigDecimal,
     val currency: String,

@@ -1,8 +1,6 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'com.google.devtools.ksp'
-    id 'com.google.dagger.hilt.android'
 }
 
 android {
@@ -94,21 +92,11 @@ dependencies {
     implementation libs.okhttp3.logging.interceptor
     debugImplementation libs.chucker
     
-    // Room database
-    implementation libs.room.runtime
-    implementation libs.room.ktx
-    ksp libs.room.compiler
+    // Room database (removed - using in-memory storage instead)
+    // SQLCipher for database encryption (removed)
     
-    // SQLCipher for database encryption
-    implementation libs.sqlcipher
-
-    
-    // Hilt for dependency injection
-    implementation libs.hilt.android
-    ksp libs.hilt.android.compiler
-
-    // Encrypted SharedPreferences for secure session storage
-    implementation libs.security.crypto
+    // Hilt for dependency injection (removed - using manual DI)
+    // Encrypted SharedPreferences for secure session storage (removed)
     
     // Coroutines
     implementation libs.kotlinx.coroutines.android

@@ -8,15 +8,19 @@ import com.example.iurankomplek.payment.RefundResponse
 import com.example.iurankomplek.payment.toApiPaymentResponse
 import com.example.iurankomplek.data.api.models.PaymentResponse
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 import java.util.Calendar
-import javax.inject.Inject
+import java.util.concurrent.ConcurrentHashMap
 
-class TransactionRepository @Inject constructor(
-    private val paymentGateway: PaymentGateway,
-    private val transactionDao: TransactionDao
+class TransactionRepository constructor(
+    private val paymentGateway: PaymentGateway
 ) : TransactionRepositoryInterface {
-    
+
+    private val transactions = ConcurrentHashMap<String, Transaction>()
+
+    private fun emitTransactions() {}
+
     override suspend fun initiatePaymentViaApi(
         amount: String,
         description: String,
@@ -45,7 +49,6 @@ class TransactionRepository @Inject constructor(
     }
 
     override suspend fun processPayment(request: PaymentRequest): Result<Transaction> {
-        // Validate payment request before processing
         if (request.amount <= BigDecimal.ZERO) {
             return Result.failure(IllegalArgumentException("Amount must be greater than zero"))
         }
@@ -55,10 +58,11 @@ class TransactionRepository @Inject constructor(
         if (request.customerId.isBlank()) {
             return Result.failure(IllegalArgumentException("Customer ID cannot be blank"))
         }
-        
+
         return try {
             val transaction = Transaction.create(request)
-            transactionDao.insert(transaction)
+            transactions[transaction.id] = transaction
+            emitTransactions()
 
             val paymentResult = paymentGateway.processPayment(request)
             paymentResult.onSuccess { response ->
@@ -66,13 +70,15 @@ class TransactionRepository @Inject constructor(
                     status = PaymentStatus.COMPLETED,
                     updatedAt = Calendar.getInstance().time
                 )
-                transactionDao.update(updatedTransaction)
+                transactions[updatedTransaction.id] = updatedTransaction
+                emitTransactions()
             }.onFailure { error ->
                 val failedTransaction = transaction.copy(
                     status = PaymentStatus.FAILED,
                     updatedAt = Calendar.getInstance().time
                 )
-                transactionDao.update(failedTransaction)
+                transactions[failedTransaction.id] = failedTransaction
+                emitTransactions()
             }
 
             paymentResult.map { transaction }
@@ -82,25 +88,34 @@ class TransactionRepository @Inject constructor(
     }
 
     override suspend fun getTransactionById(id: String): Transaction? {
-        return transactionDao.getTransactionById(id)
+        return transactions[id]
     }
 
     override fun getTransactionsByUserId(userId: String): Flow<List<Transaction>> {
-        return transactionDao.getTransactionsByUserId(userId)
+        return flowOf(
+            transactions.values.asSequence()
+                .filter { it.userId == userId }
+                .toList()
+        )
     }
 
     override fun getTransactionsByStatus(status: PaymentStatus): Flow<List<Transaction>> {
-        return transactionDao.getTransactionsByStatus(status)
+        return flowOf(
+            transactions.values.asSequence()
+                .filter { it.status == status }
+                .toList()
+        )
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
-        transactionDao.update(transaction)
+        transactions[transaction.id] = transaction
+        emitTransactions()
     }
 
     override suspend fun refundPayment(transactionId: String, reason: String?): Result<RefundResponse> {
         return try {
             val refundResult = paymentGateway.refundPayment(transactionId)
-            
+
             refundResult.onSuccess { response ->
                 val originalTransaction = getTransactionById(transactionId)
                 if (originalTransaction != null) {
@@ -108,10 +123,11 @@ class TransactionRepository @Inject constructor(
                         status = PaymentStatus.REFUNDED,
                         updatedAt = Calendar.getInstance().time
                     )
-                    transactionDao.update(refundedTransaction)
+                    transactions[refundedTransaction.id] = refundedTransaction
+                    emitTransactions()
                 }
             }
-            
+
             refundResult
         } catch (e: Exception) {
             Result.failure(e)
@@ -119,6 +135,7 @@ class TransactionRepository @Inject constructor(
     }
 
     override suspend fun deleteTransaction(transaction: Transaction) {
-        transactionDao.delete(transaction)
+        transactions.remove(transaction.id)
+        emitTransactions()
     }
 }

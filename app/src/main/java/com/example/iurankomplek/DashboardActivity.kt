@@ -4,23 +4,29 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.iurankomplek.data.repository.PemanfaatanRepositoryImpl
+import com.example.iurankomplek.data.repository.UserRepositoryImpl
 import com.example.iurankomplek.databinding.ActivityDashboardBinding
+import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DashboardData
 import com.example.iurankomplek.model.PaymentStatus
+import com.example.iurankomplek.network.ApiConfig
+import com.example.iurankomplek.session.UserSessionManager
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.viewmodel.DashboardViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class DashboardActivity : BaseActivity() {
     private lateinit var binding: ActivityDashboardBinding
-    private val viewModel: DashboardViewModel by viewModels()
+    private val eventBus = EventBus()
+    private val sessionManager = UserSessionManager(this)
+    private val userRepository = UserRepositoryImpl(ApiConfig.getApiService(), sessionManager)
+    private val pemanfaatanRepository = PemanfaatanRepositoryImpl(ApiConfig.getApiService())
+    private val viewModel: DashboardViewModel = DashboardViewModel(userRepository, pemanfaatanRepository, eventBus)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

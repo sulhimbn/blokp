@@ -6,9 +6,8 @@ import com.example.iurankomplek.network.ApiService
 import com.example.iurankomplek.session.UserSessionManager
 import com.example.iurankomplek.utils.ErrorHandler
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 
-class UserRepositoryImpl @Inject constructor(
+class UserRepositoryImpl constructor(
     private val apiService: ApiService,
     private val sessionManager: UserSessionManager
 ) : BaseNetworkRepository(), UserRepository {

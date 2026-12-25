@@ -7,14 +7,11 @@ import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.utils.UiState
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class UserViewModel @Inject constructor(
+class UserViewModel constructor(
     private val userRepository: UserRepository,
     private val eventBus: EventBus
 ) : ViewModel() {

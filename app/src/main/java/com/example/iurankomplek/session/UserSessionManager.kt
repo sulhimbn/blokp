@@ -1,17 +1,13 @@
 package com.example.iurankomplek.session
 
 import android.content.Context
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import android.content.SharedPreferences
 import com.example.iurankomplek.model.User
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class UserSessionManager @Inject constructor(
+class UserSessionManager constructor(
     private val context: Context
 ) {
     companion object {
@@ -24,20 +20,8 @@ class UserSessionManager @Inject constructor(
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
     }
 
-    private val masterKey by lazy {
-        MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-    }
-
-    private val encryptedPrefs by lazy {
-        EncryptedSharedPreferences.create(
-            context,
-            PREFS_FILE_NAME,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
+    private val prefs: SharedPreferences by lazy {
+        context.getSharedPreferences(PREFS_FILE_NAME, Context.MODE_PRIVATE)
     }
 
     private val _currentUser = MutableStateFlow<User?>(null)
@@ -66,7 +50,7 @@ class UserSessionManager @Inject constructor(
         get() = _currentUser.value?.id
 
     private fun saveUserToPrefs(user: User) {
-        encryptedPrefs.edit().apply {
+        prefs.edit().apply {
             putString(KEY_USER_ID, user.id)
             putString(KEY_USER_EMAIL, user.email)
             putString(KEY_USER_FIRST_NAME, user.firstName)
@@ -78,17 +62,17 @@ class UserSessionManager @Inject constructor(
     }
 
     private fun clearUserFromPrefs() {
-        encryptedPrefs.edit().clear().apply()
+        prefs.edit().clear().apply()
     }
 
     private fun restoreSession() {
-        val isLoggedIn = encryptedPrefs.getBoolean(KEY_IS_LOGGED_IN, false)
+        val isLoggedIn = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
         if (isLoggedIn) {
-            val userId = encryptedPrefs.getString(KEY_USER_ID, null)
-            val email = encryptedPrefs.getString(KEY_USER_EMAIL, null)
-            val firstName = encryptedPrefs.getString(KEY_USER_FIRST_NAME, null)
-            val lastName = encryptedPrefs.getString(KEY_USER_LAST_NAME, null)
-            val avatar = encryptedPrefs.getString(KEY_USER_AVATAR, null)
+            val userId = prefs.getString(KEY_USER_ID, null)
+            val email = prefs.getString(KEY_USER_EMAIL, null)
+            val firstName = prefs.getString(KEY_USER_FIRST_NAME, null)
+            val lastName = prefs.getString(KEY_USER_LAST_NAME, null)
+            val avatar = prefs.getString(KEY_USER_AVATAR, null)
 
             if (userId != null && email != null && firstName != null && lastName != null) {
                 _currentUser.value = User(

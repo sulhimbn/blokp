@@ -6,33 +6,39 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.iurankomplek.databinding.ActivityLaporanBinding
+import com.example.iurankomplek.data.repository.PemanfaatanRepositoryImpl
+import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.export.ExportFormat
 import com.example.iurankomplek.export.ReportExporter
 import com.example.iurankomplek.model.DataItem
+import com.example.iurankomplek.network.ApiConfig
 import com.example.iurankomplek.presentation.adapter.LaporanSummaryAdapter
 import com.example.iurankomplek.presentation.adapter.LaporanSummaryItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
+import com.example.iurankomplek.session.UserSessionManager
+import com.example.iurankomplek.transaction.TransactionRepository
 import com.example.iurankomplek.utils.DataValidator
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.viewmodel.FinancialDataState
 import com.example.iurankomplek.viewmodel.FinancialViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@AndroidEntryPoint
 class LaporanActivity : BaseActivity() {
     private lateinit var adapter: PemanfaatanAdapter
     private lateinit var summaryAdapter: LaporanSummaryAdapter
     private lateinit var binding: ActivityLaporanBinding
-    private val viewModel: FinancialViewModel by viewModels()
+    private val eventBus = EventBus()
+    private val sessionManager = UserSessionManager(this)
+    private val pemanfaatanRepository = PemanfaatanRepositoryImpl(ApiConfig.getApiService())
+    private val transactionRepository = TransactionRepository(com.example.iurankomplek.payment.MockPaymentGateway())
+    private val viewModel: FinancialViewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
     private lateinit var reportExporter: ReportExporter
     private var currentDataItems: List<DataItem> = emptyList()
     private var currentSummaryItems: List<LaporanSummaryItem> = emptyList()

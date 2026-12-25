@@ -2,24 +2,32 @@ package com.example.iurankomplek
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.iurankomplek.databinding.ActivityPaymentBinding
+import com.example.iurankomplek.payment.MockPaymentGateway
 import com.example.iurankomplek.payment.PaymentMethod
+import com.example.iurankomplek.receipt.ReceiptGenerator
+import com.example.iurankomplek.session.UserSessionManager
+import com.example.iurankomplek.transaction.TransactionRepository
 import com.example.iurankomplek.viewmodel.PaymentViewModel
+import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.utils.Constants
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
-@AndroidEntryPoint
 class PaymentActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPaymentBinding
-    private val paymentViewModel: PaymentViewModel by viewModels()
+    private val eventBus = EventBus()
+    private val sessionManager = UserSessionManager(this)
+    private val transactionRepository = TransactionRepository(MockPaymentGateway())
+    private val receiptGenerator = ReceiptGenerator()
+    private val paymentViewModel: PaymentViewModel = PaymentViewModel(
+        transactionRepository, receiptGenerator, sessionManager, eventBus
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

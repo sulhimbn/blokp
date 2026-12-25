@@ -1,19 +1,13 @@
 package com.example.iurankomplek
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
 
 /**
- * Application class with Hilt dependency injection support.
- * This is the entry point for the app's dependency injection graph.
- * 
- * Also loads SQLCipher native library for encrypted database support.
+ * Application class for the app.
+ * Entry point for application initialization.
  */
-@HiltAndroidApp
 class BlokPApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Load SQLCipher native library for encrypted Room database
-        System.loadLibrary("sqlcipher")
     }
 }

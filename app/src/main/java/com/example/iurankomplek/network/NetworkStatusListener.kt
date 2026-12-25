@@ -7,18 +7,14 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.event.EventBus
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class NetworkStatusListener @Inject constructor(
-    @ApplicationContext private val context: Context,
+class NetworkStatusListener constructor(
+    private val context: Context,
     private val eventBus: EventBus
 ) : ConnectivityManager.NetworkCallback() {
     

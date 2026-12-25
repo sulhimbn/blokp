@@ -11,12 +11,10 @@ import com.example.iurankomplek.model.PemanfaatanResponse
 import com.example.iurankomplek.payment.PaymentStatus
 import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.utils.FinancialCalculator
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class FinancialSummary(
     val totalIuranBulanan: Int = 0,
@@ -37,8 +35,7 @@ sealed class FinancialDataState {
     data class Error(val message: String) : FinancialDataState()
 }
 
-@HiltViewModel
-class FinancialViewModel @Inject constructor(
+class FinancialViewModel constructor(
     private val pemanfaatanRepository: PemanfaatanRepository,
     private val eventBus: EventBus,
     private val transactionRepository: TransactionRepository

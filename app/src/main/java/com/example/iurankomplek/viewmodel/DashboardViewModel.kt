@@ -16,15 +16,12 @@ import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.DataValidator
 import com.example.iurankomplek.utils.FinancialCalculator
 import com.example.iurankomplek.utils.UiState
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class DashboardViewModel @Inject constructor(
+class DashboardViewModel constructor(
     private val userRepository: UserRepository,
     private val pemanfaatanRepository: PemanfaatanRepository,
     private val eventBus: EventBus
