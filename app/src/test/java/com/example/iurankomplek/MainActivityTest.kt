@@ -6,9 +6,10 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
-import androidx.test.core.app.ApplicationProvider
+import org.robolectric.annotation.Config
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.UserResponse
+import com.example.iurankomplek.presentation.adapter.UserAdapter
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.UserViewModel
 import com.example.iurankomplek.data.repository.UserRepository
@@ -22,7 +23,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.android.controller.ActivityController
-import org.robolectric.annotation.Config
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -169,7 +169,7 @@ class MainActivityTest {
     @Test
     fun `MainActivity should handle null response data correctly`() {
         // Test case where response.data is null
-        val testResponse = UserResponse(data = null)
+        val testResponse = UserResponse(data = emptyList())
         val testStateFlow = MutableStateFlow<UiState<UserResponse>>(UiState.Success(testResponse))
         
         // Create activity

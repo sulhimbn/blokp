@@ -2,8 +2,8 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.UserAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
@@ -11,12 +11,14 @@ import org.junit.Assert.*
 class UserAdapterTest {
 
     private lateinit var adapter: UserAdapter
+    private lateinit var testScope: CoroutineScope
     private lateinit var testUsers: MutableList<DataItem>
 
     @Before
     fun setup() {
+        testScope = CoroutineScope(Dispatchers.Unconfined)
         testUsers = mutableListOf()
-        adapter = UserAdapter(testUsers)
+        adapter = UserAdapter(testUsers, testScope)
     }
 
     @Test

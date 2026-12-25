@@ -2,6 +2,7 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
@@ -29,8 +30,10 @@ class FinancialViewModelTest {
     @Mock
     private lateinit var pemanfaatanRepository: PemanfaatanRepository
 
+    private val eventBus = EventBus()
+
     @Mock
-    private lateinit var eventBus: EventBus
+    private lateinit var transactionRepository: TransactionRepository
 
     private lateinit var viewModel: FinancialViewModel
 
@@ -39,7 +42,7 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
     }
 
     @After
@@ -155,6 +158,8 @@ class FinancialViewModelTest {
 
         viewModel.loadFinancialData()
         viewModel.loadFinancialData()
+
+        advanceUntilIdle()
 
         Mockito.verify(pemanfaatanRepository).getPemanfaatan()
     }

@@ -22,6 +22,9 @@ class UserViewModel @Inject constructor(
     private val _usersState = MutableStateFlow<UiState<UserResponse>>(UiState.Loading)
     val usersState: StateFlow<UiState<UserResponse>> = _usersState
 
+    // Tracks whether a load is in flight so concurrent calls are collapsed to a single request.
+    private var isLoadingUsers = false
+
     init {
         observeEvents()
     }
@@ -39,16 +42,20 @@ class UserViewModel @Inject constructor(
     }
 
     fun loadUsers() {
-        if (_usersState.value is UiState.Loading) return
+        if (isLoadingUsers) return
+
+        isLoadingUsers = true
+        _usersState.value = UiState.Loading
 
         viewModelScope.launch {
-            _usersState.value = UiState.Loading
             userRepository.getUsers()
                 .onSuccess { response ->
                     _usersState.value = UiState.Success(response)
+                    isLoadingUsers = false
                 }
                 .onFailure { exception ->
                     _usersState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+                    isLoadingUsers = false
                 }
         }
     }

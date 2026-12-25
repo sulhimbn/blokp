@@ -10,6 +10,7 @@ import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.VendorViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -88,11 +89,15 @@ class VendorViewModelTest {
         advanceUntilIdle()
         val state = vendorViewModel.vendorState.value
         assertTrue(state is UiState.Error)
-        assertEquals(errorMessage, (state as UiState.Error).message)
+        assertEquals(errorMessage, (state as UiState.Error).error)
     }
 
     @Test
     fun `loadVendors should update vendorState to Loading initially`() {
+        runBlocking {
+            `when`(mockRepository.getVendors()).thenReturn(Result.success(VendorResponse(emptyList())))
+        }
+
         vendorViewModel.loadVendors()
 
         val state = vendorViewModel.vendorState.value
@@ -158,11 +163,15 @@ class VendorViewModelTest {
         advanceUntilIdle()
         val state = vendorViewModel.workOrderState.value
         assertTrue(state is UiState.Error)
-        assertEquals(errorMessage, (state as UiState.Error).message)
+        assertEquals(errorMessage, (state as UiState.Error).error)
     }
 
     @Test
     fun `loadWorkOrders should update workOrderState to Loading initially`() {
+        runBlocking {
+            `when`(mockRepository.getWorkOrders()).thenReturn(Result.success(WorkOrderResponse(emptyList())))
+        }
+
         vendorViewModel.loadWorkOrders()
 
         val state = vendorViewModel.workOrderState.value

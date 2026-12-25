@@ -25,6 +25,10 @@ class VendorViewModel @Inject constructor(
     private val _workOrderState = MutableStateFlow<UiState<WorkOrderResponse>>(UiState.Loading)
     val workOrderState: StateFlow<UiState<WorkOrderResponse>> = _workOrderState
     
+    // Tracks whether a load is in flight so concurrent calls are collapsed to a single request.
+    private var isLoadingVendors = false
+    private var isLoadingWorkOrders = false
+    
     private val _vendorDetailState = MutableStateFlow<UiState<SingleVendorResponse>>(UiState.Loading)
     val vendorDetailState: StateFlow<UiState<SingleVendorResponse>> = _vendorDetailState
     
@@ -32,31 +36,39 @@ class VendorViewModel @Inject constructor(
     val workOrderDetailState: StateFlow<UiState<SingleWorkOrderResponse>> = _workOrderDetailState
     
     fun loadVendors() {
-        if (_vendorState.value is UiState.Loading) return // Prevent duplicate calls
+        if (isLoadingVendors) return // Prevent duplicate calls
+        
+        isLoadingVendors = true
+        _vendorState.value = UiState.Loading
         
         viewModelScope.launch {
-            _vendorState.value = UiState.Loading
             vendorRepository.getVendors()
                 .onSuccess { response ->
                     _vendorState.value = UiState.Success(response)
+                    isLoadingVendors = false
                 }
                 .onFailure { exception ->
                     _vendorState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+                    isLoadingVendors = false
                 }
         }
     }
     
     fun loadWorkOrders() {
-        if (_workOrderState.value is UiState.Loading) return // Prevent duplicate calls
+        if (isLoadingWorkOrders) return // Prevent duplicate calls
+        
+        isLoadingWorkOrders = true
+        _workOrderState.value = UiState.Loading
         
         viewModelScope.launch {
-            _workOrderState.value = UiState.Loading
             vendorRepository.getWorkOrders()
                 .onSuccess { response ->
                     _workOrderState.value = UiState.Success(response)
+                    isLoadingWorkOrders = false
                 }
                 .onFailure { exception ->
                     _workOrderState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+                    isLoadingWorkOrders = false
                 }
         }
     }

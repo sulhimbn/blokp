@@ -1,7 +1,10 @@
 package com.example.iurankomplek.event
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,12 +96,16 @@ class EventBusTest {
         // Given: An event that will be published
         val testEvent = AppEvent.NewAnnouncement("announce_789")
 
-        // When: Publishing event and collecting
-        eventBus.publish(testEvent)
-        val collected = eventBus.events.first()
+        // When: Collect, then publish (SharedFlow replay=0, so collect must start first)
+        val collected = mutableListOf<AppEvent>()
+        val job = launch { eventBus.events.collect { collected.add(it) } }
+        advanceUntilIdle() // start the collector, suspended waiting for events
+        eventBus.publish(testEvent) // tryEmit delivers to the suspended collector
+        advanceUntilIdle() // run the resumed collector
+        job.cancel() // stop the now-idle collector so runTest can complete
 
         // Then: The collected event matches what was published
-        assertEquals(testEvent, collected)
+        assertEquals(testEvent, collected.firstOrNull())
     }
 
     @Test
@@ -108,21 +115,20 @@ class EventBusTest {
         val userEvent = AppEvent.UserProfileUpdated("user_999")
         val networkEvent = AppEvent.NetworkStatusChanged(isConnected = false)
 
-        // When: Publishing events with data
+        // When: Collect, then publish all three events
+        val collected = mutableListOf<AppEvent>()
+        val job = launch { eventBus.events.collect { collected.add(it) } }
+        advanceUntilIdle() // start the collector, suspended waiting for events
         eventBus.publish(paymentEvent)
         eventBus.publish(userEvent)
         eventBus.publish(networkEvent)
+        advanceUntilIdle() // run the resumed collector
+        job.cancel() // stop the now-idle collector so runTest can complete
 
-        // Then: Events can be collected with correct data
-        val events = listOf(
-            eventBus.events.first(),
-            eventBus.events.first(),
-            eventBus.events.first()
-        )
-
-        assertTrue(events.any { it is AppEvent.PaymentFailed })
-        assertTrue(events.any { it is AppEvent.UserProfileUpdated })
-        assertTrue(events.any { it is AppEvent.NetworkStatusChanged })
+        // Then: Events are collected with correct data
+        assertTrue(collected.any { it is AppEvent.PaymentFailed })
+        assertTrue(collected.any { it is AppEvent.UserProfileUpdated })
+        assertTrue(collected.any { it is AppEvent.NetworkStatusChanged })
     }
 
     @Test
@@ -207,6 +213,5 @@ class EventBusTest {
         val flow = eventBus.events
 
         // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
     }
 }

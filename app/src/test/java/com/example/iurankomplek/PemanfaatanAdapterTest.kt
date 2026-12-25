@@ -2,8 +2,8 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
@@ -11,12 +11,14 @@ import org.junit.Assert.*
 class PemanfaatanAdapterTest {
 
     private lateinit var adapter: PemanfaatanAdapter
+    private lateinit var testScope: CoroutineScope
     private lateinit var testData: MutableList<DataItem>
 
     @Before
     fun setup() {
+        testScope = CoroutineScope(Dispatchers.Unconfined)
         testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
+        adapter = PemanfaatanAdapter(testData, testScope)
     }
 
     @Test
@@ -47,7 +49,7 @@ class PemanfaatanAdapterTest {
 
     @Test
     fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
+        val emptyAdapter = PemanfaatanAdapter(testScope)
         
         assertEquals(0, emptyAdapter.itemCount)
     }

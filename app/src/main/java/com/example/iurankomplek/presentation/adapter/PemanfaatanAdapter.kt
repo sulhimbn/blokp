@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class PemanfaatanAdapter(
-    private var pemanfaatan: MutableList<DataItem>,
+    public val pemanfaatan: MutableList<DataItem>,
     private val coroutineScope: CoroutineScope
 ) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
