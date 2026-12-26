@@ -65,9 +65,11 @@ class FinancialViewModel @Inject constructor(
         }
     }
 
-    fun loadFinancialData() {
-        if (_financialState.value is FinancialDataState.Loading) return
+    private var isLoading = false
 
+    fun loadFinancialData() {
+        if (isLoading) return
+        isLoading = true
         viewModelScope.launch {
             _financialState.value = FinancialDataState.Loading
             pemanfaatanRepository.getPemanfaatan()
@@ -81,6 +83,7 @@ class FinancialViewModel @Inject constructor(
                         exception.message ?: "Unknown error occurred"
                     )
                 }
+            isLoading = false
         }
     }
 

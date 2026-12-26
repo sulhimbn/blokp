@@ -2,12 +2,17 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.data.repository.TransactionRepository
+import com.example.iurankomplek.payment.PaymentStatus
+import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -32,6 +37,9 @@ class FinancialViewModelTest {
     @Mock
     private lateinit var eventBus: EventBus
 
+    @Mock
+    private lateinit var transactionRepository: TransactionRepository
+
     private lateinit var viewModel: FinancialViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -39,7 +47,9 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
+        Mockito.`when`(eventBus.events).thenReturn(MutableSharedFlow<AppEvent>())
+        Mockito.`when`(transactionRepository.getTransactionsByStatus(PaymentStatus.COMPLETED)).thenReturn(flowOf(emptyList()))
     }
 
     @After
@@ -65,8 +75,6 @@ class FinancialViewModelTest {
             )
         )
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
             data = mockData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
@@ -95,8 +103,6 @@ class FinancialViewModelTest {
             )
         )
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
             data = mockData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
@@ -147,8 +153,6 @@ class FinancialViewModelTest {
             )
         )
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
             data = mockData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
@@ -162,8 +166,6 @@ class FinancialViewModelTest {
     @Test
     fun `loadFinancialData should handle empty data correctly`() = runTest {
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "No financial data found",
             data = emptyList()
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
@@ -200,8 +202,6 @@ class FinancialViewModelTest {
             )
         )
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
             data = invalidData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
