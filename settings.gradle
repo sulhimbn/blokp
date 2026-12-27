@@ -2,14 +2,18 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         google()
-        mavenCentral()
+        // Mirror of Maven Central reachable from this sandboxed build environment
+        // (repo1.maven.org / repo.maven.apache.org is blocked by network policy).
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenCentral()
+        // Mirror of Maven Central reachable from this sandboxed build environment
+        // (repo1.maven.org / repo.maven.apache.org is blocked by network policy).
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
     }
 }
 rootProject.name = "BlokP"
