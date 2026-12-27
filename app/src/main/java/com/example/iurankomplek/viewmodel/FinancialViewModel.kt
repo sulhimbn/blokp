@@ -65,8 +65,11 @@ class FinancialViewModel @Inject constructor(
         }
     }
 
+    private var isLoadingFinancialData = false
+
     fun loadFinancialData() {
-        if (_financialState.value is FinancialDataState.Loading) return
+        if (isLoadingFinancialData) return
+        isLoadingFinancialData = true
 
         viewModelScope.launch {
             _financialState.value = FinancialDataState.Loading
@@ -75,11 +78,13 @@ class FinancialViewModel @Inject constructor(
                     val items = response.data
                     val summary = calculateFinancialSummary(items)
                     _financialState.value = FinancialDataState.Success(response, summary)
+                    isLoadingFinancialData = false
                 }
                 .onFailure { exception ->
                     _financialState.value = FinancialDataState.Error(
                         exception.message ?: "Unknown error occurred"
                     )
+                    isLoadingFinancialData = false
                 }
         }
     }

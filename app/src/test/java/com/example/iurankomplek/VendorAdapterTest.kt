@@ -5,31 +5,21 @@ import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.example.iurankomplek.model.Vendor
 import com.example.iurankomplek.presentation.adapter.VendorAdapter
-
-import android.content.Context
-import android.view.View
-import androidx.recyclerview.widget.RecyclerView
-import com.example.iurankomplek.model.Vendor
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
-import org.mockito.Mock
-import org.mockito.MockitoAnnotations
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class VendorAdapterTest {
-    
-    @Mock
-    private lateinit var mockContext: Context
-    
-    @Mock
-    private lateinit var mockView: View
-    
+
     private lateinit var vendorAdapter: VendorAdapter
-    
+
     @Before
     fun setup() {
-        MockitoAnnotations.openMocks(this)
-        
         val vendors = listOf(
             Vendor(
                 id = "1",
@@ -66,18 +56,16 @@ class VendorAdapterTest {
                 isActive = true
             )
         )
-        
+
         vendorAdapter = VendorAdapter { /* Handle vendor click */ }
         vendorAdapter.submitList(vendors)
     }
-    
-@Test
+
+    @Test
     fun `adapter should have correct item count`() {
         assertEquals(2, vendorAdapter.itemCount)
     }
-    
-    
-    
+
     @Test
     fun `diff callback should identify same items correctly`() {
         val vendor1 = Vendor(
@@ -97,10 +85,10 @@ class VendorAdapterTest {
             contractEnd = "2024-12-31",
             isActive = true
         )
-        
+
         val vendor2 = Vendor(
-            id = "1",  // Same ID
-            name = "Plumbing Services Updated",  // Different name
+            id = "1",
+            name = "Plumbing Services Updated",
             contactPerson = "John Smith",
             phoneNumber = "123-456-7890",
             email = "contact@plumbing.com",
@@ -115,13 +103,13 @@ class VendorAdapterTest {
             contractEnd = "2024-12-31",
             isActive = true
         )
-        
+
         val diffCallback = VendorAdapter.VendorDiffCallback()
-        
-        assertTrue(diffCallback.areItemsTheSame(vendor1, vendor2))  // Same ID
-        assertFalse(diffCallback.areContentsTheSame(vendor1, vendor2))  // Different content
+
+        assertTrue(diffCallback.areItemsTheSame(vendor1, vendor2))
+        assertFalse(diffCallback.areContentsTheSame(vendor1, vendor2))
     }
-    
+
     @Test
     fun `diff callback should identify different items correctly`() {
         val vendor1 = Vendor(
@@ -141,9 +129,9 @@ class VendorAdapterTest {
             contractEnd = "2024-12-31",
             isActive = true
         )
-        
+
         val vendor2 = Vendor(
-            id = "2",  // Different ID
+            id = "2",
             name = "Electrical Services Co",
             contactPerson = "Jane Doe",
             phoneNumber = "098-765-4321",
@@ -159,9 +147,9 @@ class VendorAdapterTest {
             contractEnd = "2025-01-31",
             isActive = true
         )
-        
+
         val diffCallback = VendorAdapter.VendorDiffCallback()
-        
-        assertFalse(diffCallback.areItemsTheSame(vendor1, vendor2))  // Different IDs
+
+        assertFalse(diffCallback.areItemsTheSame(vendor1, vendor2))
     }
 }

@@ -61,7 +61,6 @@ class PaymentActivity : AppCompatActivity() {
                         }
 
                     } ?: run {
-                        android.util.Log.w("PaymentActivity", "Received null UI state")
                     }
                 }
             }

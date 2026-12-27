@@ -2,7 +2,6 @@ package com.example.iurankomplek
 
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.example.iurankomplek.utils.ErrorHandler
 import com.example.iurankomplek.utils.NetworkUtils
@@ -78,7 +77,6 @@ abstract class BaseActivity : AppCompatActivity() {
                     )
                 } else {
                     onError(errorMessage)
-                    Log.e("BaseActivity", "Operation failed after $maxRetries retries", t)
                 }
             }
         })
@@ -103,8 +101,6 @@ abstract class BaseActivity : AppCompatActivity() {
             is UnknownHostException,
             is SSLException -> true
             else -> {
-                // Log non-retryable exceptions for debugging
-                Log.w("BaseActivity", "Non-retryable exception: ${t.javaClass.simpleName}")
                 false
             }
         }
@@ -124,8 +120,6 @@ abstract class BaseActivity : AppCompatActivity() {
         // Add jitter to prevent thundering herd problem
         val jitter = (Math.random() * initialDelayMs).toLong()
         val delay = minOf(exponentialDelay + jitter, maxDelayMs)
-        
-        Log.d("BaseActivity", "Scheduling retry $retryCount in ${delay}ms")
         
         retryHandler.postDelayed({
             executeWithRetry(

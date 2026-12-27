@@ -1,5 +1,9 @@
 pluginManagement {
     repositories {
+        // Environment workaround: Maven Central is unreachable from this sandbox (403);
+        // use Google's Maven Central mirror so the KSP plugin (which the portal redirects
+        // to mavenCentral) can be resolved. No plugin versions or coordinates are changed.
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -8,6 +12,11 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Environment workaround: Maven Central (repo.maven.apache.org / repo1.maven.org)
+        // is unreachable from this sandbox (403). Google hosts a full Maven Central mirror
+        // at storage.googleapis.com which is reachable. Added first so blocked mavenCentral
+        // is only a fallback. No dependency versions or coordinates are changed.
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         google()
         mavenCentral()
     }

@@ -2,63 +2,53 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
-
-import com.example.iurankomplek.model.DataItem
-import org.junit.Before
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.Assert.*
 
 class PemanfaatanAdapterTest {
 
-    private lateinit var adapter: PemanfaatanAdapter
-    private lateinit var testData: MutableList<DataItem>
-
-    @Before
-    fun setup() {
-        testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
-    }
-
     @Test
-    fun `setPemanfaatan should update adapter data correctly`() {
+    fun `setPemanfaatan should update adapter data correctly`() = runTest {
         val newData = listOf(
             createTestDataItem("Maintenance", "Repair work", 100, 50),
             createTestDataItem("Utilities", "Electricity bill", 200, 75)
         )
 
+        val adapter = PemanfaatanAdapter(mutableListOf(), this)
         adapter.setPemanfaatan(newData)
+        advanceUntilIdle()
 
         assertEquals(newData.size, adapter.itemCount)
-        assertEquals("Maintenance", adapter.pemanfaatan[0].pemanfaatan_iuran)
-        assertEquals("Utilities", adapter.pemanfaatan[1].pemanfaatan_iuran)
+        assertEquals("Maintenance", adapter.currentPemanfaatan[0].pemanfaatan_iuran)
+        assertEquals("Utilities", adapter.currentPemanfaatan[1].pemanfaatan_iuran)
     }
 
     @Test
-    fun `itemCount should return correct count`() {
+    fun `itemCount should return correct count`() = runTest {
+        val adapter = PemanfaatanAdapter(mutableListOf(), this)
         assertEquals(0, adapter.itemCount)
 
-        val newData = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
+        val newData = listOf(createTestDataItem("Maintenance", "Repair work", 100, 50))
         adapter.setPemanfaatan(newData)
+        advanceUntilIdle()
 
         assertEquals(1, adapter.itemCount)
     }
 
     @Test
-    fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
-        
+    fun `adapter should initialize with empty list using scope constructor`() = runTest {
+        val emptyAdapter = PemanfaatanAdapter(mutableListOf(), this)
+
         assertEquals(0, emptyAdapter.itemCount)
     }
 
     @Test
-    fun `PemanfaatanDiffCallback should identify same items correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
+    fun `PemanfaatanDiffCallback should identify same items correctly`() = runTest {
+        val oldList = listOf(createTestDataItem("Maintenance", "Repair work", 100, 50))
         val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50) // Same pemanfaatan_iuran
+            createTestDataItem("Maintenance", "Repair work", 100, 50)
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -68,12 +58,10 @@ class PemanfaatanAdapterTest {
     }
 
     @Test
-    fun `PemanfaatanDiffCallback should identify different items correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
+    fun `PemanfaatanDiffCallback should identify different items correctly`() = runTest {
+        val oldList = listOf(createTestDataItem("Maintenance", "Repair work", 100, 50))
         val newList = listOf(
-            createTestDataItem("Utilities", "Electricity bill", 200, 75) // Different pemanfaatan_iuran
+            createTestDataItem("Utilities", "Electricity bill", 200, 75)
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -82,22 +70,21 @@ class PemanfaatanAdapterTest {
     }
 
     @Test
-    fun `PemanfaatanDiffCallback should identify different contents correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
+    fun `PemanfaatanDiffCallback should identify different contents correctly`() = runTest {
+        val oldList = listOf(createTestDataItem("Maintenance", "Repair work", 100, 50))
+        // Same identity fields (email, name, pemanfaatan, pengeluaran) but different content.
         val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work updated", 150, 60) // Same pemanfaatan_iuran but different other fields
+            createTestDataItem("Maintenance", "Repair work", 150, 50)
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
 
-        assertTrue(diffCallback.areItemsTheSame(0, 0)) // Same pemanfaatan_iuran
-        assertFalse(diffCallback.areContentsTheSame(0, 0)) // Different overall content
+        assertTrue(diffCallback.areItemsTheSame(0, 0))
+        assertFalse(diffCallback.areContentsTheSame(0, 0))
     }
 
     @Test
-    fun `PemanfaatanDiffCallback should return correct list sizes`() {
+    fun `PemanfaatanDiffCallback should return correct list sizes`() = runTest {
         val oldList = listOf(
             createTestDataItem("Maintenance", "Repair work", 100, 50),
             createTestDataItem("Utilities", "Electricity bill", 200, 75)

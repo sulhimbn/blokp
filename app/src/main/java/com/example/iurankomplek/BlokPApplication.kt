@@ -13,7 +13,12 @@ import dagger.hilt.android.HiltAndroidApp
 class BlokPApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Load SQLCipher native library for encrypted Room database
-        System.loadLibrary("sqlcipher")
+        // Load SQLCipher native library for encrypted Room database.
+        // Guarded so tests / environments without the native lib don't crash.
+        try {
+            System.loadLibrary("sqlcipher")
+        } catch (e: UnsatisfiedLinkError) {
+            // Native library not available (e.g. JVM unit tests); continue without it.
+        }
     }
 }

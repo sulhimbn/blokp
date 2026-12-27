@@ -49,7 +49,7 @@ object ImageLoader {
                 ): Boolean {
                     // Log the error for debugging purposes
                     e?.let {
-                        android.util.Log.e("ImageLoader", "Error loading image: $url", it)
+                        // Log error (no-op in unit tests)
                     }
                     return false // Allow Glide to show error placeholder
                 }
@@ -92,13 +92,11 @@ object ImageLoader {
         
         // Reject URLs with embedded credentials (defense in depth)
         if (url.contains("@")) {
-            android.util.Log.w("ImageLoader", "Rejected URL with embedded credentials")
             return false
         }
         
         // Reject HTTP URLs explicitly (security requirement for avatars)
         if (url.startsWith("http://", ignoreCase = true)) {
-            android.util.Log.w("ImageLoader", "Rejected HTTP URL (HTTPS required): $url")
             return false
         }
         

@@ -1,6 +1,5 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.Collections
@@ -31,18 +30,16 @@ class CacheManager private constructor() {
     private val mutex = Mutex()
 
     companion object {
-        private const val TAG = "CacheManager"
-        
         // Default TTL: 5 minutes
         const val DEFAULT_TTL_MS = 5 * 60 * 1000L
-        
+
         // Default maximum cache size: 100 entries
         const val DEFAULT_MAX_CACHE_SIZE = 100
-        
+
         // Maximum cache size - can be configured via builder or setter
         var maxCacheSize: Int = DEFAULT_MAX_CACHE_SIZE
             private set
-        
+
         // Singleton instance
         @Volatile
         private var instance: CacheManager? = null
@@ -60,7 +57,6 @@ class CacheManager private constructor() {
         fun setMaxCacheSize(size: Int) {
             if (size > 0) {
                 maxCacheSize = size
-                Log.d(TAG, "Max cache size set to: $size")
             }
         }
     }
@@ -79,14 +75,12 @@ class CacheManager private constructor() {
     fun <T> put(key: String, value: T, ttlMs: Long) {
         val expiryTime = System.currentTimeMillis() + ttlMs
         val entry = CacheEntry(value, expiryTime)
-        
+
         synchronized(cache) {
             // LinkedHashMap.removeEldestEntry handles LRU eviction automatically
             // when we add a new entry that would exceed maxCacheSize
             cache[key] = entry
         }
-        
-        Log.d(TAG, "Cached entry for key: $key, TTL: ${ttlMs}ms, cache size: ${cache.size}")
     }
 
     /**
@@ -103,12 +97,10 @@ class CacheManager private constructor() {
         return mutex.withLock {
             val entry = cache[key] as CacheEntry<T>?
             if (entry == null) {
-                Log.d(TAG, "Cache miss for key: $key")
                 return@withLock null
             }
 
             if (System.currentTimeMillis() > entry.expiryTime) {
-                Log.d(TAG, "Cache expired for key: $key")
                 synchronized(cache) {
                     cache.remove(key)
                 }
@@ -116,7 +108,6 @@ class CacheManager private constructor() {
             }
 
             // get() automatically moves this entry to end due to accessOrder=true
-            Log.d(TAG, "Cache hit for key: $key")
             entry.value
         }
     }
@@ -159,7 +150,6 @@ class CacheManager private constructor() {
             synchronized(cache) {
                 cache.remove(key)
             }
-            Log.d(TAG, "Removed cache entry for key: $key")
         }
     }
 
@@ -171,7 +161,6 @@ class CacheManager private constructor() {
             synchronized(cache) {
                 cache.clear()
             }
-            Log.d(TAG, "Cache cleared")
         }
     }
 
@@ -182,7 +171,6 @@ class CacheManager private constructor() {
         synchronized(cache) {
             cache.clear()
         }
-        Log.d(TAG, "Cache cleared (sync)")
     }
 
     /**
@@ -216,15 +204,11 @@ class CacheManager private constructor() {
                     .map { it.key }
                     .toList()
             }
-            
+
             expiredKeys.forEach { key ->
                 synchronized(cache) {
                     cache.remove(key)
                 }
-            }
-            
-            if (expiredKeys.isNotEmpty()) {
-                Log.d(TAG, "Evicted ${expiredKeys.size} expired cache entries")
             }
         }
     }

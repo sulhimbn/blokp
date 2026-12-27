@@ -1,6 +1,5 @@
 package com.example.iurankomplek.payment
 
-import android.util.Log
 import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.WebhookSecurityUtil
@@ -23,13 +22,11 @@ class WebhookReceiver(
     private val scope: CoroutineScope = externalScope
 
     companion object {
-        private val TAG = Constants.Tags.WEBHOOK_RECEIVER
     }
 
     suspend fun setupWebhookListener(webhookUrl: String) {
         // In a real implementation, this would register for webhook events
         // For now, we'll just log that we're ready to receive webhooks
-        Log.d(TAG, "Webhook listener setup for URL: $webhookUrl")
     }
 
     /**
@@ -59,7 +56,6 @@ class WebhookReceiver(
             }
             is WebhookSecurityUtil.VerificationResult.Error -> {
                 // Verification failed - reject the webhook
-                Log.w(TAG, "Webhook rejected: ${verificationResult.reason}")
             }
         }
     }
@@ -76,7 +72,6 @@ class WebhookReceiver(
         ReplaceWith("handleWebhookEventWithHeaders(payload, signature, timestamp)")
     )
     fun handleWebhookEvent(payload: String) {
-        Log.w(TAG, "Using insecure handleWebhookEvent - consider migrating to handleWebhookEventWithHeaders")
         processWebhookEvent(payload)
     }
 
@@ -100,11 +95,9 @@ class WebhookReceiver(
                         updateTransactionStatus(event.transactionId, PaymentStatus.REFUNDED)
                     }
                     else -> {
-                        Log.d(TAG, "Unknown webhook event: ${event.eventType}")
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Error handling webhook: ${e.message}", e)
             }
         }
     }
@@ -118,12 +111,9 @@ class WebhookReceiver(
                     // In a real implementation, updatedAt would be current timestamp
                 )
                 transactionRepository.updateTransaction(updatedTransaction)
-                Log.d(TAG, "Transaction $transactionId updated to status: $status")
             } else {
-                Log.e(TAG, "Transaction not found: $transactionId")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error updating transaction status: ${e.message}", e)
         }
     }
 

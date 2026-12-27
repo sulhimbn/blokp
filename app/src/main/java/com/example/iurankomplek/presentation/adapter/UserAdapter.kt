@@ -20,6 +20,20 @@ class UserAdapter(
     private val coroutineScope: CoroutineScope
 ):
     RecyclerView.Adapter<UserAdapter.ListViewHolder>(){
+
+    val currentUsers: List<DataItem> get() = users.toList()
+
+    // Notifications are only meaningful once attached to a RecyclerView; guard so
+    // the adapter is safe to use (e.g. in unit tests) before attachment.
+    private var isAttached = false
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        isAttached = true
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        isAttached = false
+    }
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
         val binding = ItemListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -27,13 +41,13 @@ class UserAdapter(
     }
     
     fun setUsers(newUsers: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
+        coroutineScope.launch {
             val diffCallback = UserDiffCallback(this@UserAdapter.users, newUsers)
             val diffResult = DiffUtil.calculateDiff(diffCallback)
-            
-            withContext(Dispatchers.Main) {
-                this@UserAdapter.users.clear()
-                this@UserAdapter.users.addAll(newUsers)
+
+            this@UserAdapter.users.clear()
+            this@UserAdapter.users.addAll(newUsers)
+            if (isAttached) {
                 diffResult.dispatchUpdatesTo(this@UserAdapter)
             }
         }
@@ -47,7 +61,7 @@ class UserAdapter(
              val lastName = user.last_name ?: ""
              if (email.isNotBlank() && (firstName.isNotBlank() || lastName.isNotBlank())) {
                  users.add(user)
-                 notifyItemInserted(users.lastIndex)
+                 if (isAttached) notifyItemInserted(users.lastIndex)
              }
          }
      }
@@ -55,7 +69,7 @@ class UserAdapter(
     fun clear(){
         val size = users.size
         users.clear()
-        notifyItemRangeRemoved(0, size)
+        if (isAttached) notifyItemRangeRemoved(0, size)
     }
     
     override fun getItemCount(): Int = users.size

@@ -17,6 +17,20 @@ class PemanfaatanAdapter(
     private val coroutineScope: CoroutineScope
 ) :
     RecyclerView.Adapter<PemanfaatanAdapter.ListViewHolder>() {
+
+    val currentPemanfaatan: List<DataItem> get() = pemanfaatan.toList()
+
+    // Notifications are only meaningful once attached to a RecyclerView; guard so
+    // the adapter is safe to use (e.g. in unit tests) before attachment.
+    private var isAttached = false
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        isAttached = true
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        isAttached = false
+    }
     
     constructor(coroutineScope: CoroutineScope) : this(mutableListOf(), coroutineScope)
     
@@ -26,13 +40,13 @@ class PemanfaatanAdapter(
     }
     
     fun setPemanfaatan(dataItems: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
+        coroutineScope.launch {
             val diffCallback = PemanfaatanDiffCallback(this@PemanfaatanAdapter.pemanfaatan, dataItems)
             val diffResult = DiffUtil.calculateDiff(diffCallback)
-            
-            withContext(Dispatchers.Main) {
-                this@PemanfaatanAdapter.pemanfaatan.clear()
-                this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
+
+            this@PemanfaatanAdapter.pemanfaatan.clear()
+            this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
+            if (isAttached) {
                 diffResult.dispatchUpdatesTo(this@PemanfaatanAdapter)
             }
         }

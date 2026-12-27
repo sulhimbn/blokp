@@ -74,6 +74,7 @@ dependencies {
     testImplementation libs.arch.core.testing
     testImplementation libs.kotlinx.coroutines.test
     testImplementation libs.robolectric
+    testImplementation "com.google.dagger:hilt-android-testing:2.48"
     testImplementation libs.mockwebserver
     
     androidTestImplementation libs.androidx.test.ext.junit

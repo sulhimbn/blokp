@@ -2,34 +2,83 @@ package com.example.iurankomplek
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import com.example.iurankomplek.utils.NetworkUtils
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
-import androidx.test.core.app.ApplicationProvider
-import android.app.Application
-import org.junit.Assert.assertThrows
+import org.mockito.Mock
+import org.mockito.Mockito.`when`
+import org.mockito.MockitoAnnotations
+import org.mockito.junit.MockitoJUnitRunner
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
+@RunWith(MockitoJUnitRunner::class)
 class NetworkUtilsTest {
+
+    @Mock
+    private lateinit var context: Context
+
+    @Mock
+    private lateinit var connectivityManager: ConnectivityManager
+
+    @Mock
+    private lateinit var network: Network
+
+    @Mock
+    private lateinit var networkCapabilities: NetworkCapabilities
+
+    @Before
+    fun setup() {
+        MockitoAnnotations.openMocks(this)
+        `when`(context.getSystemService(Context.CONNECTIVITY_SERVICE)).thenReturn(connectivityManager)
+    }
 
     @Test
     fun `isNetworkAvailable should not throw exception when called`() {
-        // In unit tests, we're mainly checking that the function doesn't crash
-        // Since we can't easily mock the ConnectivityManager with NetworkCapabilities,
-        // we'll ensure the method can be called without throwing an exception
-        val context = RuntimeEnvironment.getApplication().applicationContext
-        
-        // This may return false (no network) but shouldn't crash
-        try {
-            val result = NetworkUtils.isNetworkAvailable(context)
-            // If we reach this point, no exception was thrown
-        } catch (e: Exception) {
-            // Fail the test if an exception was thrown
-            org.junit.Assert.fail("NetworkUtils.isNetworkAvailable should not throw an exception: ${e.message}")
-        }
+        // Even with a fully mocked stack, the call must not throw.
+        NetworkUtils.isNetworkAvailable(context)
+    }
+
+    @Test
+    fun `isNetworkAvailable returns false when there is no active network`() {
+        `when`(connectivityManager.activeNetwork).thenReturn(null)
+        assertFalse(NetworkUtils.isNetworkAvailable(context))
+    }
+
+    @Test
+    fun `isNetworkAvailable returns false when capabilities are null`() {
+        `when`(connectivityManager.activeNetwork).thenReturn(network)
+        `when`(connectivityManager.getNetworkCapabilities(network)).thenReturn(null)
+        assertFalse(NetworkUtils.isNetworkAvailable(context))
+    }
+
+    @Test
+    fun `isNetworkAvailable returns true for wifi transport`() {
+        `when`(connectivityManager.activeNetwork).thenReturn(network)
+        `when`(connectivityManager.getNetworkCapabilities(network)).thenReturn(networkCapabilities)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)).thenReturn(true)
+        assertTrue(NetworkUtils.isNetworkAvailable(context))
+    }
+
+    @Test
+    fun `isNetworkAvailable returns true for cellular transport`() {
+        `when`(connectivityManager.activeNetwork).thenReturn(network)
+        `when`(connectivityManager.getNetworkCapabilities(network)).thenReturn(networkCapabilities)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)).thenReturn(true)
+        assertTrue(NetworkUtils.isNetworkAvailable(context))
+    }
+
+    @Test
+    fun `isNetworkAvailable returns false when no relevant transport is present`() {
+        `when`(connectivityManager.activeNetwork).thenReturn(network)
+        `when`(connectivityManager.getNetworkCapabilities(network)).thenReturn(networkCapabilities)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)).thenReturn(false)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)).thenReturn(false)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)).thenReturn(false)
+        `when`(networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)).thenReturn(false)
+        assertFalse(NetworkUtils.isNetworkAvailable(context))
     }
 }

@@ -61,21 +61,24 @@ class TransactionRepository @Inject constructor(
             transactionDao.insert(transaction)
 
             val paymentResult = paymentGateway.processPayment(request)
-            paymentResult.onSuccess { response ->
-                val updatedTransaction = transaction.copy(
-                    status = PaymentStatus.COMPLETED,
-                    updatedAt = Calendar.getInstance().time
-                )
-                transactionDao.update(updatedTransaction)
-            }.onFailure { error ->
-                val failedTransaction = transaction.copy(
-                    status = PaymentStatus.FAILED,
-                    updatedAt = Calendar.getInstance().time
-                )
-                transactionDao.update(failedTransaction)
-            }
-
-            paymentResult.map { transaction }
+            return paymentResult.fold(
+                onSuccess = {
+                    val updatedTransaction = transaction.copy(
+                        status = PaymentStatus.COMPLETED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(updatedTransaction)
+                    Result.success(updatedTransaction)
+                },
+                onFailure = { error ->
+                    val failedTransaction = transaction.copy(
+                        status = PaymentStatus.FAILED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(failedTransaction)
+                    Result.failure<Transaction>(error)
+                }
+            )
         } catch (e: Exception) {
             Result.failure(e)
         }
