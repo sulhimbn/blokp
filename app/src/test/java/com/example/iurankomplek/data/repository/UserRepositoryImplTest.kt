@@ -58,8 +58,6 @@ class UserRepositoryImplTest {
             )
         )
         val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
             data = mockData
         )
 
@@ -88,7 +86,7 @@ class UserRepositoryImplTest {
         `when`(apiService.getUsers())
             .thenThrow(SocketTimeoutException())
             .thenThrow(SocketTimeoutException())
-            .thenReturn(Response.success(UserResponse(success = true, message = "Success", data = emptyList())))
+            .thenReturn(Response.success(UserResponse(data = emptyList())))
 
         val result = repository.getUsers()
 
@@ -111,7 +109,7 @@ class UserRepositoryImplTest {
             pemanfaatan_iuran = "Maintenance",
             avatar = "https://example.com/avatar.jpg"
         ))
-        val mockResponse = UserResponse(success = true, message = "Success", data = mockData)
+        val mockResponse = UserResponse(data = mockData)
 
         `when`(apiService.getUsers())
             .thenThrow(UnknownHostException())
@@ -125,7 +123,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on SSLException`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenThrow(SSLException("SSL error"))
@@ -160,7 +158,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 500 error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(500, okhttp3.ResponseBody.create(null, "Internal Server Error")))
@@ -174,7 +172,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 503 error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(503, okhttp3.ResponseBody.create(null, "Service Unavailable")))
@@ -188,7 +186,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 408 Request Timeout error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(408, okhttp3.ResponseBody.create(null, "Request Timeout")))
@@ -202,7 +200,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 429 Too Many Requests error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(429, okhttp3.ResponseBody.create(null, "Too Many Requests")))
@@ -260,7 +258,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should handle mixed retry scenarios with eventual success`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenThrow(SocketTimeoutException())
@@ -275,7 +273,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should return empty list successfully`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "No users", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers()).thenReturn(Response.success(mockResponse))
 
@@ -297,7 +295,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers exponential backoff with jitter works correctly`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
         val callTimes = mutableListOf<Long>()
 
         `when`(apiService.getUsers()).thenAnswer {
