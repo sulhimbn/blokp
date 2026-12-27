@@ -1,9 +1,21 @@
+// Hilt Gradle plugin resolved via buildscript (plugin portal not reachable in this environment)
+buildscript {
+    repositories {
+        google()
+        maven { url 'https://maven.aliyun.com/repository/central' }
+    }
+    dependencies {
+        classpath 'com.google.dagger:hilt-android-gradle-plugin:2.48'
+    }
+}
+
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'com.google.devtools.ksp'
-    id 'com.google.dagger.hilt.android'
+    id 'org.jetbrains.kotlin.kapt'
 }
+
+apply plugin: 'com.google.dagger.hilt.android'
 
 android {
     namespace 'com.example.iurankomplek'
@@ -97,7 +109,7 @@ dependencies {
     // Room database
     implementation libs.room.runtime
     implementation libs.room.ktx
-    ksp libs.room.compiler
+    kapt libs.room.compiler
     
     // SQLCipher for database encryption
     implementation libs.sqlcipher
@@ -105,7 +117,7 @@ dependencies {
     
     // Hilt for dependency injection
     implementation libs.hilt.android
-    ksp libs.hilt.android.compiler
+    kapt libs.hilt.android.compiler
 
     // Encrypted SharedPreferences for secure session storage
     implementation libs.security.crypto
