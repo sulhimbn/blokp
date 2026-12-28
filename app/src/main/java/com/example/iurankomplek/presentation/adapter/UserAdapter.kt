@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class UserAdapter(
-    private var users: MutableList<DataItem>,
-    private val coroutineScope: CoroutineScope
+    private var users: MutableList<DataItem> = mutableListOf(),
+    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
 ):
     RecyclerView.Adapter<UserAdapter.ListViewHolder>(){
     

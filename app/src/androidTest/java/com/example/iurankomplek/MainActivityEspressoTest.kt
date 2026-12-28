@@ -67,8 +67,6 @@ class MainActivityEspressoTest {
                             )
                         )
                         val mockResponse = UserResponse(
-                            success = true,
-                            message = "Users fetched successfully",
                             data = mockUsers
                         )
                         
