@@ -63,8 +63,8 @@ class UserViewModelTest {
             )
         )
         val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
+
+
             data = mockUsers
         )
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
@@ -96,8 +96,8 @@ class UserViewModelTest {
             )
         )
         val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
+
+
             data = mockUsers
         )
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
@@ -147,8 +147,8 @@ class UserViewModelTest {
             )
         )
         val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
+
+
             data = mockUsers
         )
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
@@ -167,8 +167,8 @@ class UserViewModelTest {
     fun `loadUsers should update state correctly for empty data`() = runTest {
         // Given
         val mockResponse = UserResponse(
-            success = true,
-            message = "No users found",
+
+
             data = emptyList()
         )
         Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))

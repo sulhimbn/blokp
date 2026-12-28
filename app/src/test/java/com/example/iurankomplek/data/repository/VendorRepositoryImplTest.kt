@@ -53,8 +53,8 @@ class VendorRepositoryImplTest {
             )
         )
         val mockResponse = VendorResponse(
-            success = true,
-            message = "Vendors fetched successfully",
+
+
             data = mockData
         )
 
@@ -95,7 +95,7 @@ class VendorRepositoryImplTest {
 
     @Test
     fun `getVendors should return empty list successfully`() = runTest {
-        val mockResponse = VendorResponse(success = true, message = "No vendors", data = emptyList())
+        val mockResponse = VendorResponse(data = emptyList())
 
         `when`(apiService.getVendors()).thenReturn(Response.success(mockResponse))
 
@@ -116,8 +116,8 @@ class VendorRepositoryImplTest {
             rating = 4.5
         )
         val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor fetched successfully",
+
+
             data = mockVendor
         )
 
@@ -156,8 +156,8 @@ class VendorRepositoryImplTest {
             rating = 4.5
         )
         val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor created successfully",
+
+
             data = mockVendor
         )
 
@@ -240,8 +240,8 @@ class VendorRepositoryImplTest {
             rating = 5.0
         )
         val mockResponse = SingleVendorResponse(
-            success = true,
-            message = "Vendor updated successfully",
+
+
             data = mockVendor
         )
 
@@ -283,8 +283,8 @@ class VendorRepositoryImplTest {
     @Test
     fun `getWorkOrders should return success when API returns valid response`() = runTest {
         val mockResponse = WorkOrderResponse(
-            success = true,
-            message = "Work orders fetched successfully",
+
+
             data = emptyList()
         )
 
@@ -298,8 +298,8 @@ class VendorRepositoryImplTest {
     @Test
     fun `getWorkOrder should return success when API returns valid response`() = runTest {
         val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Work order fetched successfully",
+
+
             data = null
         )
 
@@ -313,8 +313,8 @@ class VendorRepositoryImplTest {
     @Test
     fun `createWorkOrder should return success on valid input`() = runTest {
         val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Work order created successfully",
+
+
             data = null
         )
 
@@ -346,8 +346,8 @@ class VendorRepositoryImplTest {
     @Test
     fun `assignVendorToWorkOrder should return success`() = runTest {
         val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Vendor assigned successfully",
+
+
             data = null
         )
 
@@ -371,8 +371,8 @@ class VendorRepositoryImplTest {
     @Test
     fun `updateWorkOrderStatus should return success`() = runTest {
         val mockResponse = SingleWorkOrderResponse(
-            success = true,
-            message = "Status updated successfully",
+
+
             data = null
         )
 
