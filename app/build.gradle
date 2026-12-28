@@ -9,6 +9,13 @@ android {
     namespace 'com.example.iurankomplek'
     compileSdk 34
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+        }
+    }
+
     defaultConfig {
         applicationId "com.example.blokp"
         minSdk 24

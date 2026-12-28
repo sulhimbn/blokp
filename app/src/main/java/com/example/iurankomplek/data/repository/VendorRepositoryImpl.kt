@@ -5,15 +5,15 @@ import com.example.iurankomplek.data.api.models.SingleVendorResponse
 import com.example.iurankomplek.data.api.models.WorkOrderResponse
 import com.example.iurankomplek.data.api.models.SingleWorkOrderResponse
 import com.example.iurankomplek.network.ApiService
-import com.example.iurankomplek.utils.CacheManager
+import com.example.iurankomplek.utils.ErrorHandler
 import retrofit2.HttpException
 import java.io.IOException
 
 class VendorRepositoryImpl(
     private val apiService: ApiService
-) : VendorRepository {
+) : BaseNetworkRepository(), VendorRepository {
     
-    private val cacheManager = CacheManager.getInstance()
+    override val errorHandler = ErrorHandler()
     
     companion object {
         private const val CACHE_KEY_VENDORS = "vendor_list"
@@ -353,25 +353,6 @@ class VendorRepositoryImpl(
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
-    
-    // Cache helper methods
-    private suspend fun <T> getCachedOrNetwork(
-        cacheKey: String,
-        ttlMs: Long,
-        fetchFromNetwork: suspend () -> Result<T>
-    ): Result<T> {
-        @Suppress("UNCHECKED_CAST")
-        val cachedData = cacheManager.get<T>(cacheKey)
-        if (cachedData != null) {
-            return Result.success(cachedData)
-        }
-        
-        val result = fetchFromNetwork()
-        result.onSuccess { data ->
-            cacheManager.put(cacheKey, data, ttlMs)
-        }
-        return result
     }
     
     private suspend fun invalidateVendorCache() {
