@@ -44,7 +44,7 @@ class WorkOrderDetailActivity : AppCompatActivity() {
                             // Show loading indicator
                         }
                         is UiState.Success -> {
-                            displayWorkOrderDetails(state.data.data)
+                            state.data.data?.let { displayWorkOrderDetails(it) }
                         }
                         is UiState.Error -> {
                             Toast.makeText(this@WorkOrderDetailActivity, getString(R.string.error_loading_data), Constants.Toast.DURATION_SHORT).show()

@@ -8,5 +8,5 @@ data class WorkOrderResponse(
 )
 
 data class SingleWorkOrderResponse(
-    val data: WorkOrder
+    val data: WorkOrder? = null
 )

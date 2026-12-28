@@ -41,7 +41,7 @@ sealed class FinancialDataState {
 class FinancialViewModel @Inject constructor(
     private val pemanfaatanRepository: PemanfaatanRepository,
     private val eventBus: EventBus,
-    private val transactionRepository: TransactionRepository
+    private val transactionRepository: TransactionRepository? = null
 ) : ViewModel() {
 
     private val _financialState = MutableStateFlow<FinancialDataState>(FinancialDataState.Loading)
@@ -113,7 +113,8 @@ class FinancialViewModel @Inject constructor(
 
     private suspend fun getPaymentTransactionData(): Pair<Int, Int> {
         return try {
-            val completedTransactions = transactionRepository.getTransactionsByStatus(PaymentStatus.COMPLETED).first()
+            val repo = transactionRepository ?: return Pair(0, 0)
+            val completedTransactions = repo.getTransactionsByStatus(PaymentStatus.COMPLETED).first()
             val paymentTotal = completedTransactions.sumOf { it.amount.toInt() }
             Pair(paymentTotal, completedTransactions.size)
         } catch (e: Exception) {

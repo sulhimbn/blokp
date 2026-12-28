@@ -8,5 +8,5 @@ data class VendorResponse(
 )
 
 data class SingleVendorResponse(
-    val data: Vendor
+    val data: Vendor? = null
 )
