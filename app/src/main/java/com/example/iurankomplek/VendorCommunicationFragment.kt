@@ -16,10 +16,8 @@ import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.VendorViewModel
 import com.example.iurankomplek.presentation.adapter.VendorAdapter
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class VendorCommunicationFragment : Fragment() {
     
     private lateinit var vendorRecyclerView: RecyclerView

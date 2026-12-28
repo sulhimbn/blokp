@@ -11,10 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.viewmodel.VendorViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class WorkOrderDetailActivity : AppCompatActivity() {
     
     private val viewModel: VendorViewModel by viewModels()

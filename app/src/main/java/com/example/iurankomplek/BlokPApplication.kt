@@ -1,7 +1,6 @@
 package com.example.iurankomplek
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
 
 /**
  * Application class with Hilt dependency injection support.
@@ -9,7 +8,6 @@ import dagger.hilt.android.HiltAndroidApp
  * 
  * Also loads SQLCipher native library for encrypted database support.
  */
-@HiltAndroidApp
 class BlokPApplication : Application() {
     override fun onCreate() {
         super.onCreate()

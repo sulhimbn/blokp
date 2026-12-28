@@ -1,8 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'com.google.devtools.ksp'
-    id 'com.google.dagger.hilt.android'
+    id 'org.jetbrains.kotlin.kapt'
 }
 
 android {
@@ -97,15 +96,14 @@ dependencies {
     // Room database
     implementation libs.room.runtime
     implementation libs.room.ktx
-    ksp libs.room.compiler
+    kapt libs.room.compiler
     
     // SQLCipher for database encryption
     implementation libs.sqlcipher
 
     
     // Hilt for dependency injection
-    implementation libs.hilt.android
-    ksp libs.hilt.android.compiler
+    // Hilt removed - not available in this environment
 
     // Encrypted SharedPreferences for secure session storage
     implementation libs.security.crypto

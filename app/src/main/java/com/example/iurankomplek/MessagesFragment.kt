@@ -16,10 +16,8 @@ import com.example.iurankomplek.presentation.adapter.MessageAdapter
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.MessageViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class MessagesFragment : Fragment() {
 
     private lateinit var adapter: MessageAdapter

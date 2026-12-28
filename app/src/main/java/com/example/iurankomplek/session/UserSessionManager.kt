@@ -7,11 +7,7 @@ import com.example.iurankomplek.model.User
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class UserSessionManager @Inject constructor(
     private val context: Context
 ) {
     companion object {

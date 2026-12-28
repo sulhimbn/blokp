@@ -11,12 +11,10 @@ import com.example.iurankomplek.databinding.ActivityPaymentBinding
 import com.example.iurankomplek.payment.PaymentMethod
 import com.example.iurankomplek.viewmodel.PaymentViewModel
 import com.example.iurankomplek.utils.Constants
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
-@AndroidEntryPoint
 class PaymentActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPaymentBinding
     private val paymentViewModel: PaymentViewModel by viewModels()

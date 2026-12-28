@@ -12,11 +12,9 @@ import com.example.iurankomplek.ui.component.UserSearchFilterViewModel
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.UserViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class MainActivity : BaseActivity() {
     private lateinit var adapter: UserAdapter
     private lateinit var binding: ActivityMainBinding

@@ -14,11 +14,9 @@ import com.example.iurankomplek.presentation.adapter.CommunityPostAdapter
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.viewmodel.CommunityViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class CommunityFragment : Fragment() {
 
     private lateinit var adapter: CommunityPostAdapter

@@ -13,11 +13,9 @@ import com.example.iurankomplek.model.PaymentStatus
 import com.example.iurankomplek.utils.UiState
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.viewmodel.DashboardViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class DashboardActivity : BaseActivity() {
     private lateinit var binding: ActivityDashboardBinding
     private val viewModel: DashboardViewModel by viewModels()

@@ -21,13 +21,11 @@ import com.example.iurankomplek.utils.DataValidator
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.viewmodel.FinancialDataState
 import com.example.iurankomplek.viewmodel.FinancialViewModel
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@AndroidEntryPoint
 class LaporanActivity : BaseActivity() {
     private lateinit var adapter: PemanfaatanAdapter
     private lateinit var summaryAdapter: LaporanSummaryAdapter

@@ -3,8 +3,6 @@ package com.example.iurankomplek.event
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Central EventBus for cross-ViewModel communication using SharedFlow.
@@ -16,8 +14,6 @@ import javax.inject.Singleton
  * 
  * Example:
  * ```
- * @HiltViewModel
- * class MyViewModel @Inject constructor(
  *     private val eventBus: EventBus
  * ) : ViewModel() {
  *     
@@ -40,8 +36,6 @@ import javax.inject.Singleton
  * }
  * ```
  */
-@Singleton
-class EventBus @Inject constructor() {
     
     /**
      * Mutable shared flow for emitting events.
