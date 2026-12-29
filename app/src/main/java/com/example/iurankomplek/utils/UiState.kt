@@ -17,7 +17,19 @@ sealed class Result<out T> {
     data class Error(val exception: Throwable, val message: String) : Result<Nothing>()
     object Loading : Result<Nothing>()
     object Empty : Result<Nothing>()
+
+    companion object {
+        fun <T> success(data: T): Result<T> = Success(data)
+        fun <T> failure(exception: Throwable): Result<T> = Error(exception, exception.message ?: "Unknown error")
+    }
 }
+
+val Result<*>.isSuccess: Boolean get() = this is Result.Success
+val Result<*>.isFailure: Boolean get() = this is Result.Error
+
+inline fun <T> Result<T>.getOrNull(): T? = if (this is Result.Success) data else null
+
+inline fun <T> Result<T>.exceptionOrNull(): Throwable? = if (this is Result.Error) exception else null
 
 inline fun <T> Result<T>.onSuccess(action: (T) -> Unit): Result<T> {
     if (this is Result.Success) action(data)

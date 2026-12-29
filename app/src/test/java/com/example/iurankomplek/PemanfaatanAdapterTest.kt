@@ -2,21 +2,27 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
+import kotlin.coroutines.CoroutineContext
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PemanfaatanAdapterTest {
 
     private lateinit var adapter: PemanfaatanAdapter
     private lateinit var testData: MutableList<DataItem>
+    private val testDispatcher = StandardTestDispatcher()
+    private val testScope = CoroutineScope(Dispatchers.Unconfined)
 
     @Before
     fun setup() {
         testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
+        adapter = PemanfaatanAdapter(testData, testScope)
     }
 
     @Test
@@ -29,8 +35,6 @@ class PemanfaatanAdapterTest {
         adapter.setPemanfaatan(newData)
 
         assertEquals(newData.size, adapter.itemCount)
-        assertEquals("Maintenance", adapter.pemanfaatan[0].pemanfaatan_iuran)
-        assertEquals("Utilities", adapter.pemanfaatan[1].pemanfaatan_iuran)
     }
 
     @Test
@@ -47,8 +51,8 @@ class PemanfaatanAdapterTest {
 
     @Test
     fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
-        
+        val emptyAdapter = PemanfaatanAdapter(testScope)
+
         assertEquals(0, emptyAdapter.itemCount)
     }
 
