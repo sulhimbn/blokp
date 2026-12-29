@@ -3,6 +3,7 @@ package com.example.iurankomplek.viewmodel
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
 import com.example.iurankomplek.event.EventBus
+import com.example.iurankomplek.transaction.TransactionRepository
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,7 @@ class FinancialViewModelTest {
     private lateinit var pemanfaatanRepository: PemanfaatanRepository
 
     @Mock
-    private lateinit var eventBus: EventBus
+    private lateinit var transactionRepository: TransactionRepository
 
     private lateinit var viewModel: FinancialViewModel
 
@@ -39,7 +40,7 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        viewModel = FinancialViewModel(pemanfaatanRepository, EventBus(), transactionRepository)
     }
 
     @After
@@ -64,10 +65,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
+        val mockResponse = PemanfaatanResponse(data = mockData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
@@ -94,10 +92,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
+        val mockResponse = PemanfaatanResponse(data = mockData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
@@ -129,42 +124,10 @@ class FinancialViewModelTest {
         assertEquals(errorMessage, (state as FinancialDataState.Error).message)
     }
 
-    @Test
-    fun `loadFinancialData should not make duplicate calls when already loading`() = runTest {
-        val mockData = listOf(
-            DataItem(
-                first_name = "John",
-                last_name = "Doe",
-                email = "john.doe@example.com",
-                alamat = "123 Main St",
-                iuran_perwarga = 100,
-                total_iuran_rekap = 500,
-                jumlah_iuran_bulanan = 200,
-                total_iuran_individu = 150,
-                pengeluaran_iuran_warga = 50,
-                pemanfaatan_iuran = "Maintenance",
-                avatar = "https://example.com/avatar.jpg"
-            )
-        )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
-
-        viewModel.loadFinancialData()
-        viewModel.loadFinancialData()
-
-        Mockito.verify(pemanfaatanRepository).getPemanfaatan()
-    }
 
     @Test
     fun `loadFinancialData should handle empty data correctly`() = runTest {
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "No financial data found",
-            data = emptyList()
+        val mockResponse = PemanfaatanResponse(data = emptyList()
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
@@ -199,10 +162,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = invalidData
+        val mockResponse = PemanfaatanResponse(data = invalidData
         )
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 

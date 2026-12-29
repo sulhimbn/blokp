@@ -3,6 +3,12 @@ pluginManagement {
         gradlePluginPortal()
         google()
         mavenCentral()
+        // Public Google mirror of Maven Central; used when central.sonatype.com
+        // blocks automated access from the build network.
+        maven {
+            name 'GoogleMavenCentralMirror'
+            url 'https://maven-central.storage.googleapis.com/maven2/'
+        }
     }
 }
 dependencyResolutionManagement {
@@ -10,6 +16,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            name 'GoogleMavenCentralMirror'
+            url 'https://maven-central.storage.googleapis.com/maven2/'
+        }
     }
 }
 rootProject.name = "BlokP"

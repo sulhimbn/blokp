@@ -8,9 +8,7 @@ import com.example.iurankomplek.databinding.ItemPemanfaatanBinding
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.utils.DataValidator
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class PemanfaatanAdapter(
     private var pemanfaatan: MutableList<DataItem>,
@@ -26,17 +24,16 @@ class PemanfaatanAdapter(
     }
     
     fun setPemanfaatan(dataItems: List<DataItem>) {
-        coroutineScope.launch(Dispatchers.Default) {
+        coroutineScope.launch {
             val diffCallback = PemanfaatanDiffCallback(this@PemanfaatanAdapter.pemanfaatan, dataItems)
             val diffResult = DiffUtil.calculateDiff(diffCallback)
-            
-            withContext(Dispatchers.Main) {
-                this@PemanfaatanAdapter.pemanfaatan.clear()
-                this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
-                diffResult.dispatchUpdatesTo(this@PemanfaatanAdapter)
-            }
+            this@PemanfaatanAdapter.pemanfaatan.clear()
+            this@PemanfaatanAdapter.pemanfaatan.addAll(dataItems)
+            diffResult.dispatchUpdatesTo(this@PemanfaatanAdapter)
         }
     }
+
+    fun getCurrentPemanfaatan(): List<DataItem> = pemanfaatan
     
     override fun getItemCount(): Int = pemanfaatan.size
     
