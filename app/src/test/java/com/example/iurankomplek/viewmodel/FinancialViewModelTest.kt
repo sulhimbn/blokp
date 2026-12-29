@@ -64,11 +64,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
+        val mockResponse = PemanfaatanResponse(data = mockData)
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
@@ -94,11 +90,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
+        val mockResponse = PemanfaatanResponse(data = mockData)
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
@@ -146,11 +138,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
-        )
+        val mockResponse = PemanfaatanResponse(data = mockData)
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
@@ -161,11 +149,7 @@ class FinancialViewModelTest {
 
     @Test
     fun `loadFinancialData should handle empty data correctly`() = runTest {
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "No financial data found",
-            data = emptyList()
-        )
+        val mockResponse = PemanfaatanResponse(data = emptyList())
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
@@ -199,11 +183,7 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = invalidData
-        )
+        val mockResponse = PemanfaatanResponse(data = invalidData)
         Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
 
         viewModel.loadFinancialData()
