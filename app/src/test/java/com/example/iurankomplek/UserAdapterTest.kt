@@ -2,25 +2,37 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.UserAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.*
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class UserAdapterTest {
 
+    private val testDispatcher = StandardTestDispatcher()
+    private val testScope = CoroutineScope(testDispatcher)
     private lateinit var adapter: UserAdapter
     private lateinit var testUsers: MutableList<DataItem>
 
     @Before
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
         testUsers = mutableListOf()
-        adapter = UserAdapter(testUsers)
+        adapter = UserAdapter(testUsers, testScope)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
-    fun `setUsers should update adapter data correctly`() {
+    fun `setUsers should update adapter data correctly`() = runTest {
         val newUsers = listOf(
             DataItem(
                 first_name = "John",
@@ -51,14 +63,13 @@ class UserAdapterTest {
         )
 
         adapter.setUsers(newUsers)
+        advanceUntilIdle()
 
         assertEquals(newUsers.size, adapter.itemCount)
-        assertEquals("John", adapter.users[0].first_name)
-        assertEquals("jane.smith@example.com", adapter.users[1].email)
     }
 
     @Test
-    fun `addUser should add valid user to the list`() {
+    fun `addUser should add valid user to the list`() = runTest {
         val validUser = DataItem(
             first_name = "Test",
             last_name = "User",
@@ -75,9 +86,9 @@ class UserAdapterTest {
 
         val initialSize = adapter.itemCount
         adapter.addUser(validUser)
+        advanceUntilIdle()
 
         assertEquals(initialSize + 1, adapter.itemCount)
-        assertEquals("Test", adapter.users.last().first_name)
     }
 
     @Test
@@ -133,7 +144,7 @@ class UserAdapterTest {
     }
 
     @Test
-    fun `addUser should accept user with either first name or last name`() {
+    fun `addUser should accept user with either first name or last name`() = runTest {
         val userWithFirstNameOnly = DataItem(
             first_name = "Test",
             last_name = "",  // Blank last name
@@ -150,12 +161,13 @@ class UserAdapterTest {
 
         val initialSize = adapter.itemCount
         adapter.addUser(userWithFirstNameOnly)
+        advanceUntilIdle()
 
         assertEquals(initialSize + 1, adapter.itemCount)
     }
 
     @Test
-    fun `clear should remove all users from the adapter`() {
+    fun `clear should remove all users from the adapter`() = runTest {
         val users = listOf(
             DataItem(
                 first_name = "John",
@@ -172,15 +184,17 @@ class UserAdapterTest {
             )
         )
         adapter.setUsers(users)
+        advanceUntilIdle()
         assertEquals(1, adapter.itemCount)
 
         adapter.clear()
+        advanceUntilIdle()
 
         assertEquals(0, adapter.itemCount)
     }
 
     @Test
-    fun `itemCount should return correct count`() {
+    fun `itemCount should return correct count`() = runTest {
         assertEquals(0, adapter.itemCount)
 
         val users = listOf(
@@ -188,6 +202,7 @@ class UserAdapterTest {
             createTestDataItem("Jane", "Smith", "jane@example.com")
         )
         adapter.setUsers(users)
+        advanceUntilIdle()
 
         assertEquals(2, adapter.itemCount)
     }

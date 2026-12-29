@@ -1,7 +1,10 @@
 package com.example.iurankomplek.event
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -202,11 +205,19 @@ class EventBusTest {
     @Test
     fun events_providesSharedFlow() = runTest {
         // Given: EventBus provides SharedFlow
-
-        // When: Accessing the events flow
         val flow = eventBus.events
 
-        // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
+        // When: subscribing and publishing an event
+        var received = mutableListOf<AppEvent>()
+        val job = launch { flow.collect { received.add(it) } }
+        eventBus.publish(AppEvent.RefreshAllData)
+        advanceUntilIdle()
+
+        // Then: the event should be delivered to the subscriber
+        assertEquals(1, received.size)
+        assertEquals(AppEvent.RefreshAllData, received[0])
+
+        job.cancel()
+        advanceUntilIdle()
     }
 }
