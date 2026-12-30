@@ -13,9 +13,24 @@ class LaporanActivityCalculationTest {
     fun testTotalIuranIndividuCalculation_accumulatesCorrectly() {
         // Test data with multiple items to verify accumulation
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 75, pengeluaran_iuran_warga = 30),
-            DataItem(iuran_perwarga = 300, total_iuran_individu = 100, pengeluaran_iuran_warga = 45)
+            DataItem(
+                first_name = "A", last_name = "B", email = "a@example.com", alamat = "X",
+                iuran_perwarga = 100, total_iuran_rekap = 100, jumlah_iuran_bulanan = 100,
+                total_iuran_individu = 50, pengeluaran_iuran_warga = 25,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            ),
+            DataItem(
+                first_name = "C", last_name = "D", email = "c@example.com", alamat = "Y",
+                iuran_perwarga = 200, total_iuran_rekap = 200, jumlah_iuran_bulanan = 200,
+                total_iuran_individu = 75, pengeluaran_iuran_warga = 30,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            ),
+            DataItem(
+                first_name = "E", last_name = "F", email = "e@example.com", alamat = "Z",
+                iuran_perwarga = 300, total_iuran_rekap = 300, jumlah_iuran_bulanan = 300,
+                total_iuran_individu = 100, pengeluaran_iuran_warga = 45,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            )
         )
 
         // Simulate the calculation logic from LaporanActivity
@@ -42,7 +57,12 @@ class LaporanActivityCalculationTest {
     fun testTotalIuranIndividuCalculation_singleItem() {
         // Test with single item to ensure it doesn't just take last item but properly accumulates
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25)
+            DataItem(
+                first_name = "A", last_name = "B", email = "a@example.com", alamat = "X",
+                iuran_perwarga = 100, total_iuran_rekap = 100, jumlah_iuran_bulanan = 100,
+                total_iuran_individu = 50, pengeluaran_iuran_warga = 25,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            )
         )
 
         var totalIuranBulanan = 0
@@ -86,9 +106,24 @@ class LaporanActivityCalculationTest {
         // This test verifies that each item's total_iuran_individu is multiplied by 3
         // and then accumulated to the running total (not just assigned)
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10),
-            DataItem(iuran_perwarga = 300, total_iuran_individu = 30, pengeluaran_iuran_warga = 15)
+            DataItem(
+                first_name = "A", last_name = "B", email = "a@example.com", alamat = "X",
+                iuran_perwarga = 100, total_iuran_rekap = 100, jumlah_iuran_bulanan = 100,
+                total_iuran_individu = 10, pengeluaran_iuran_warga = 5,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            ),
+            DataItem(
+                first_name = "C", last_name = "D", email = "c@example.com", alamat = "Y",
+                iuran_perwarga = 200, total_iuran_rekap = 200, jumlah_iuran_bulanan = 200,
+                total_iuran_individu = 20, pengeluaran_iuran_warga = 10,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            ),
+            DataItem(
+                first_name = "E", last_name = "F", email = "e@example.com", alamat = "Z",
+                iuran_perwarga = 300, total_iuran_rekap = 300, jumlah_iuran_bulanan = 300,
+                total_iuran_individu = 30, pengeluaran_iuran_warga = 15,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            )
         )
 
         var totalIuranBulanan = 0
@@ -117,8 +152,18 @@ class LaporanActivityCalculationTest {
         // Test to verify the bug fix in payment integration where payments were incorrectly
         // added to iuran totals, inflating the financial calculations
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10)
+            DataItem(
+                first_name = "A", last_name = "B", email = "a@example.com", alamat = "X",
+                iuran_perwarga = 100, total_iuran_rekap = 100, jumlah_iuran_bulanan = 100,
+                total_iuran_individu = 10, pengeluaran_iuran_warga = 5,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            ),
+            DataItem(
+                first_name = "C", last_name = "D", email = "c@example.com", alamat = "Y",
+                iuran_perwarga = 200, total_iuran_rekap = 200, jumlah_iuran_bulanan = 200,
+                total_iuran_individu = 20, pengeluaran_iuran_warga = 10,
+                pemanfaatan_iuran = "Maint", avatar = ""
+            )
         )
 
         // Calculate the base financial values without payment integration
