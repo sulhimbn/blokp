@@ -157,9 +157,11 @@ abstract class BaseNetworkRepository {
         // Cache miss - fetch from network
         val result = fetchFromNetwork()
         
-        // If successful, store in cache
-        result.onSuccess { data ->
-            cacheManager.put(cacheKey, data, ttlMs)
+        // If successful, store in cache.
+        // NOTE: This file resolves `Result` to kotlin.Result (no custom Result import),
+        // so use kotlin.Result.Success.value (not .data) to read the payload.
+        if (result is Result.Success) {
+            cacheManager.put(cacheKey, result.value, ttlMs)
         }
         
         return result
