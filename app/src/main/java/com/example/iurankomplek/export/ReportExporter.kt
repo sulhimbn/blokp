@@ -45,9 +45,9 @@ class ReportExporter(private val context: Context) {
                 "${context.packageName}.fileprovider",
                 file
             )
-            Result.success(ExportResult(file, uri, format))
+            Result.Success(ExportResult(file, uri, format))
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 

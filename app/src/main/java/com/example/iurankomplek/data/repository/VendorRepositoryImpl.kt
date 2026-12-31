@@ -36,15 +36,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -64,15 +64,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -117,15 +117,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -175,15 +175,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -202,15 +202,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -230,15 +230,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -275,15 +275,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -309,15 +309,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -343,15 +343,15 @@ class VendorRepositoryImpl(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body)
+                    Result.Success(body)
                 } else {
-                    Result.failure(IOException("Response body is null"))
+                    Result.Failure(IOException("Response body is null"))
                 }
             } else {
-                Result.failure(HttpException(response))
+                Result.Failure(HttpException(response))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -364,12 +364,12 @@ class VendorRepositoryImpl(
         @Suppress("UNCHECKED_CAST")
         val cachedData = cacheManager.get<T>(cacheKey)
         if (cachedData != null) {
-            return Result.success(cachedData)
+            return Result.Success(cachedData)
         }
         
         val result = fetchFromNetwork()
-        result.onSuccess { data ->
-            cacheManager.put(cacheKey, data, ttlMs)
+        if (result is Result.Success) {
+            cacheManager.put(cacheKey, result.value, ttlMs)
         }
         return result
     }

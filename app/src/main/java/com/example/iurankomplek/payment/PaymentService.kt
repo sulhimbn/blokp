@@ -39,15 +39,14 @@ class PaymentService(
             )
             
             val result = transactionRepository.processPayment(request)
-            result.fold(
-                onSuccess = { transaction ->
+            when (result) {
+                is Result.Success -> {
+                    val transaction = result.value
                     val receipt = receiptGenerator.generateReceipt(transaction)
                     onSuccess(receipt)
-                },
-                onFailure = { error ->
-                    onError(error.message ?: "Unknown error occurred")
                 }
-            )
+                is Result.Failure -> onError(result.exception.message ?: "Unknown error occurred")
+            }
         }
         jobs.add(job)
     }
@@ -60,14 +59,10 @@ class PaymentService(
     ) {
         val job = serviceScope.launch {
             val result = transactionRepository.refundPayment(transactionId, reason)
-            result.fold(
-                onSuccess = { response ->
-                    onSuccess(response)
-                },
-                onFailure = { error ->
-                    onError(error.message ?: "Unknown error occurred")
-                }
-            )
+            when (result) {
+                is Result.Success -> onSuccess(result.value)
+                is Result.Failure -> onError(result.exception.message ?: "Unknown error occurred")
+            }
         }
         jobs.add(job)
     }

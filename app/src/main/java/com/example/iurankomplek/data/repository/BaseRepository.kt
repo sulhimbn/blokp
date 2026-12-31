@@ -59,9 +59,9 @@ abstract class BaseNetworkRepository {
                 if (response.isSuccessful) {
                     val responseBody = response.body()
                     if (responseBody != null) {
-                        return Result.success(transform(responseBody))
+                        return Result.Success(transform(responseBody))
                     } else {
-                        return Result.failure(Exception("Response body is null"))
+                        return Result.Failure(Exception("Response body is null"))
                     }
                 } else {
                     val isRetryable = isRetryableError(response.code())
@@ -94,7 +94,7 @@ abstract class BaseNetworkRepository {
             "Unknown error occurred"
         }
         
-        return Result.failure(Exception(errorMessage))
+        return Result.Failure(Exception(errorMessage))
     }
     
     /**
@@ -151,15 +151,15 @@ abstract class BaseNetworkRepository {
         // Try to get from cache first
         val cachedData = cacheManager.get<T>(cacheKey)
         if (cachedData != null) {
-            return Result.success(cachedData)
+            return Result.Success(cachedData)
         }
         
         // Cache miss - fetch from network
         val result = fetchFromNetwork()
         
         // If successful, store in cache
-        result.onSuccess { data ->
-            cacheManager.put(cacheKey, data, ttlMs)
+        if (result is Result.Success) {
+            cacheManager.put(cacheKey, result.value, ttlMs)
         }
         
         return result

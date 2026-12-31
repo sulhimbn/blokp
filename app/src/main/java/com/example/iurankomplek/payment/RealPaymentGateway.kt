@@ -23,7 +23,7 @@ class RealPaymentGateway(
                 if (response.isSuccessful) {
                     val apiResponse = response.body()
                     if (apiResponse != null) {
-                        Result.success(
+                        Result.Success(
                             PaymentResponse(
                                 transactionId = apiResponse.transactionId,
                                 status = convertApiStatus(apiResponse.status),
@@ -36,13 +36,13 @@ class RealPaymentGateway(
                             )
                         )
                     } else {
-                        Result.failure(Exception("Empty response body"))
+                        Result.Failure(Exception("Empty response body"))
                     }
                 } else {
-                    Result.failure(Exception("API request failed: ${response.code()} - ${response.message()}"))
+                    Result.Failure(Exception("API request failed: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }
@@ -62,9 +62,9 @@ class RealPaymentGateway(
                 reason = "Refund processed"
             )
             
-            Result.success(response)
+            Result.Success(response)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
     
@@ -76,15 +76,15 @@ class RealPaymentGateway(
                 if (response.isSuccessful) {
                     val apiResponse = response.body()
                     if (apiResponse != null) {
-                        Result.success(convertApiStatus(apiResponse.status))
+                        Result.Success(convertApiStatus(apiResponse.status))
                     } else {
-                        Result.failure(Exception("Empty response body"))
+                        Result.Failure(Exception("Empty response body"))
                     }
                 } else {
-                    Result.failure(Exception("API request failed: ${response.code()} - ${response.message()}"))
+                    Result.Failure(Exception("API request failed: ${response.code()} - ${response.message()}"))
                 }
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }

@@ -33,8 +33,10 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun login(email: String, password: String): Result<User> {
         return try {
-            getUsers().fold(
-                onSuccess = { response ->
+            val result = getUsers()
+            when (result) {
+                is Result.Success -> {
+                    val response = result.value
                     val user = response.data?.find { it.email == email }
                     if (user != null) {
                         val authenticatedUser = User(
@@ -45,17 +47,15 @@ class UserRepositoryImpl @Inject constructor(
                             avatar = user.avatar
                         )
                         sessionManager.setCurrentUser(authenticatedUser)
-                        Result.success(authenticatedUser)
+                        Result.Success(authenticatedUser)
                     } else {
-                        Result.failure(Exception("Invalid credentials"))
+                        Result.Failure(Exception("Invalid credentials"))
                     }
-                },
-                onFailure = { error ->
-                    Result.failure(error)
                 }
-            )
+                is Result.Failure -> Result.Failure(result.exception)
+            }
         } catch (e: Exception) {
-            Result.failure(Exception("Login failed: ${e.message}"))
+            Result.Failure(Exception("Login failed: ${e.message}"))
         }
     }
 
@@ -64,9 +64,9 @@ class UserRepositoryImpl @Inject constructor(
             sessionManager.clearSession()
             // Clear user cache on logout to ensure fresh data on next login
             invalidateCache(CACHE_KEY_USERS)
-            Result.success(Unit)
+            Result.Success(Unit)
         } catch (e: Exception) {
-            Result.failure(Exception("Logout failed: ${e.message}"))
+            Result.Failure(Exception("Logout failed: ${e.message}"))
         }
     }
 

@@ -2,6 +2,7 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.UserRepository
+import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.utils.UiState
@@ -29,6 +30,9 @@ class UserViewModelTest {
     @Mock
     private lateinit var userRepository: UserRepository
 
+    @Mock
+    private lateinit var eventBus: EventBus
+
     private lateinit var viewModel: UserViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -36,7 +40,7 @@ class UserViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = UserViewModel(userRepository)
+        viewModel = UserViewModel(userRepository, eventBus)
     }
 
     @After
@@ -67,7 +71,7 @@ class UserViewModelTest {
             message = "Users fetched successfully",
             data = mockUsers
         )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.Success(mockResponse))
 
         // When
         viewModel.loadUsers()
@@ -100,7 +104,7 @@ class UserViewModelTest {
             message = "Users fetched successfully",
             data = mockUsers
         )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.Success(mockResponse))
 
         // When
         viewModel.loadUsers()
@@ -116,7 +120,7 @@ class UserViewModelTest {
     fun `loadUsers should emit Error state when repository returns error`() = runTest {
         // Given
         val errorMessage = "Network error occurred"
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.failure(IOException(errorMessage)))
+        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.Failure(IOException(errorMessage)))
 
         // When
         viewModel.loadUsers()
@@ -151,7 +155,7 @@ class UserViewModelTest {
             message = "Users fetched successfully",
             data = mockUsers
         )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.Success(mockResponse))
 
         // When
         viewModel.loadUsers()
@@ -171,7 +175,7 @@ class UserViewModelTest {
             message = "No users found",
             data = emptyList()
         )
-        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(userRepository.getUsers()).thenReturn(Result.Success(mockResponse))
 
         // When
         viewModel.loadUsers()

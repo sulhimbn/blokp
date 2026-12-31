@@ -40,20 +40,20 @@ class TransactionRepository @Inject constructor(
             )
             response.mapCatching { it.toApiPaymentResponse() }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 
     override suspend fun processPayment(request: PaymentRequest): Result<Transaction> {
         // Validate payment request before processing
         if (request.amount <= BigDecimal.ZERO) {
-            return Result.failure(IllegalArgumentException("Amount must be greater than zero"))
+            return Result.Failure(IllegalArgumentException("Amount must be greater than zero"))
         }
         if (request.description.isBlank()) {
-            return Result.failure(IllegalArgumentException("Description cannot be blank"))
+            return Result.Failure(IllegalArgumentException("Description cannot be blank"))
         }
         if (request.customerId.isBlank()) {
-            return Result.failure(IllegalArgumentException("Customer ID cannot be blank"))
+            return Result.Failure(IllegalArgumentException("Customer ID cannot be blank"))
         }
         
         return try {
@@ -61,23 +61,26 @@ class TransactionRepository @Inject constructor(
             transactionDao.insert(transaction)
 
             val paymentResult = paymentGateway.processPayment(request)
-            paymentResult.onSuccess { response ->
-                val updatedTransaction = transaction.copy(
-                    status = PaymentStatus.COMPLETED,
-                    updatedAt = Calendar.getInstance().time
-                )
-                transactionDao.update(updatedTransaction)
-            }.onFailure { error ->
-                val failedTransaction = transaction.copy(
-                    status = PaymentStatus.FAILED,
-                    updatedAt = Calendar.getInstance().time
-                )
-                transactionDao.update(failedTransaction)
+            when (paymentResult) {
+                is Result.Success -> {
+                    val updatedTransaction = transaction.copy(
+                        status = PaymentStatus.COMPLETED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(updatedTransaction)
+                }
+                is Result.Failure -> {
+                    val failedTransaction = transaction.copy(
+                        status = PaymentStatus.FAILED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(failedTransaction)
+                }
             }
 
             paymentResult.map { transaction }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 
@@ -101,20 +104,24 @@ class TransactionRepository @Inject constructor(
         return try {
             val refundResult = paymentGateway.refundPayment(transactionId)
             
-            refundResult.onSuccess { response ->
-                val originalTransaction = getTransactionById(transactionId)
-                if (originalTransaction != null) {
-                    val refundedTransaction = originalTransaction.copy(
-                        status = PaymentStatus.REFUNDED,
-                        updatedAt = Calendar.getInstance().time
-                    )
-                    transactionDao.update(refundedTransaction)
+            when (refundResult) {
+                is Result.Success -> {
+                    val originalTransaction = getTransactionById(transactionId)
+                    if (originalTransaction != null) {
+                        val refundedTransaction = originalTransaction.copy(
+                            status = PaymentStatus.REFUNDED,
+                            updatedAt = Calendar.getInstance().time
+                        )
+                        transactionDao.update(refundedTransaction)
+                    }
+                }
+                is Result.Failure -> {
                 }
             }
             
             refundResult
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 

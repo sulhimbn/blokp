@@ -65,19 +65,23 @@ class PaymentViewModel @Inject constructor(
             )
 
             val result = transactionRepository.processPayment(request)
-            result.onSuccess { transaction ->
-                val receipt = receiptGenerator.generateReceipt(transaction)
-                _uiState.value = _uiState.value.copy(
-                    isProcessing = false,
-                    errorMessage = null
-                )
-                emitPaymentSuccess(transaction)
-            }.onFailure { error ->
-                _uiState.value = _uiState.value.copy(
-                    isProcessing = false,
-                    errorMessage = error.message
-                )
-                emitPaymentFailed(error.message ?: "Payment failed")
+            when (result) {
+                is Result.Success -> {
+                    val transaction = result.value
+                    val receipt = receiptGenerator.generateReceipt(transaction)
+                    _uiState.value = _uiState.value.copy(
+                        isProcessing = false,
+                        errorMessage = null
+                    )
+                    emitPaymentSuccess(transaction)
+                }
+                is Result.Failure -> {
+                    _uiState.value = _uiState.value.copy(
+                        isProcessing = false,
+                        errorMessage = result.exception.message
+                    )
+                    emitPaymentFailed(result.exception.message ?: "Payment failed")
+                }
             }
         }
     }

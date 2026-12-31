@@ -68,7 +68,7 @@ class VendorViewModelTest {
             )
         )
         val mockResponse = VendorResponse(mockVendors)
-        `when`(mockRepository.getVendors()).thenReturn(Result.success(mockResponse))
+        `when`(mockRepository.getVendors()).thenReturn(Result.Success(mockResponse))
 
         vendorViewModel.loadVendors()
 
@@ -81,7 +81,7 @@ class VendorViewModelTest {
     @Test
     fun `loadVendors should update vendorState to Error when repository call fails`() = runTest {
         val errorMessage = "Network error"
-        `when`(mockRepository.getVendors()).thenReturn(Result.failure(IOException(errorMessage)))
+        `when`(mockRepository.getVendors()).thenReturn(Result.Failure(IOException(errorMessage)))
 
         vendorViewModel.loadVendors()
 
@@ -102,7 +102,7 @@ class VendorViewModelTest {
     @Test
     fun `loadVendors should handle empty vendor list`() = runTest {
         val mockResponse = VendorResponse(emptyList())
-        `when`(mockRepository.getVendors()).thenReturn(Result.success(mockResponse))
+        `when`(mockRepository.getVendors()).thenReturn(Result.Success(mockResponse))
 
         vendorViewModel.loadVendors()
 
@@ -138,7 +138,7 @@ class VendorViewModelTest {
             )
         )
         val mockResponse = WorkOrderResponse(mockWorkOrders)
-        `when`(mockRepository.getWorkOrders()).thenReturn(Result.success(mockResponse))
+        `when`(mockRepository.getWorkOrders()).thenReturn(Result.Success(mockResponse))
 
         vendorViewModel.loadWorkOrders()
 
@@ -151,7 +151,7 @@ class VendorViewModelTest {
     @Test
     fun `loadWorkOrders should update workOrderState to Error when repository call fails`() = runTest {
         val errorMessage = "Server error"
-        `when`(mockRepository.getWorkOrders()).thenReturn(Result.failure(IOException(errorMessage)))
+        `when`(mockRepository.getWorkOrders()).thenReturn(Result.Failure(IOException(errorMessage)))
 
         vendorViewModel.loadWorkOrders()
 
@@ -172,7 +172,7 @@ class VendorViewModelTest {
     @Test
     fun `loadWorkOrders should handle empty work order list`() = runTest {
         val mockResponse = WorkOrderResponse(emptyList())
-        `when`(mockRepository.getWorkOrders()).thenReturn(Result.success(mockResponse))
+        `when`(mockRepository.getWorkOrders()).thenReturn(Result.Success(mockResponse))
 
         vendorViewModel.loadWorkOrders()
 
@@ -221,7 +221,7 @@ class VendorViewModelTest {
             )
         )
         val mockResponse = VendorResponse(mockVendors)
-        `when`(mockRepository.getVendors()).thenReturn(Result.success(mockResponse))
+        `when`(mockRepository.getVendors()).thenReturn(Result.Success(mockResponse))
 
         vendorViewModel.loadVendors()
 

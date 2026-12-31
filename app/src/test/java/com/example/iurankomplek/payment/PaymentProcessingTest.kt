@@ -48,7 +48,7 @@ class PaymentProcessingTest {
             referenceNumber = "ref123"
         )
         
-        `when`(mockPaymentGateway.processPayment(request)).thenReturn(Result.success(mockResponse))
+        `when`(mockPaymentGateway.processPayment(request)).thenReturn(Result.Success(mockResponse))
         
         // Act
         val result = transactionRepository.processPayment(request)
@@ -70,7 +70,7 @@ class PaymentProcessingTest {
         )
         
         val exception = Exception("Payment gateway error")
-        `when`(mockPaymentGateway.processPayment(request)).thenReturn(Result.failure(exception))
+        `when`(mockPaymentGateway.processPayment(request)).thenReturn(Result.Failure(exception))
         
         // Act
         val result = transactionRepository.processPayment(request)
@@ -139,7 +139,7 @@ class PaymentProcessingTest {
             reason = "Test refund"
         )
 
-        `when`(mockPaymentGateway.refundPayment(transactionId)).thenReturn(Result.success(mockResponse))
+        `when`(mockPaymentGateway.refundPayment(transactionId)).thenReturn(Result.Success(mockResponse))
 
         // Act
         val result = transactionRepository.refundPayment(transactionId, "Test refund")
@@ -154,7 +154,7 @@ class PaymentProcessingTest {
         // Arrange
         val transactionId = "test_transaction_id"
         val exception = Exception("Refund gateway error")
-        `when`(mockPaymentGateway.refundPayment(transactionId)).thenReturn(Result.failure(exception))
+        `when`(mockPaymentGateway.refundPayment(transactionId)).thenReturn(Result.Failure(exception))
 
         // Act
         val result = transactionRepository.refundPayment(transactionId, "Test refund")

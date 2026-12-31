@@ -36,13 +36,11 @@ class VendorViewModel @Inject constructor(
         
         viewModelScope.launch {
             _vendorState.value = UiState.Loading
-            vendorRepository.getVendors()
-                .onSuccess { response ->
-                    _vendorState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
-                    _vendorState.value = UiState.Error(exception.message ?: "Unknown error occurred")
-                }
+            val result = vendorRepository.getVendors()
+            when (result) {
+                is Result.Success -> _vendorState.value = UiState.Success(result.value)
+                is Result.Failure -> _vendorState.value = UiState.Error(result.exception.message ?: "Unknown error occurred")
+            }
         }
     }
     
@@ -51,39 +49,33 @@ class VendorViewModel @Inject constructor(
         
         viewModelScope.launch {
             _workOrderState.value = UiState.Loading
-            vendorRepository.getWorkOrders()
-                .onSuccess { response ->
-                    _workOrderState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
-                    _workOrderState.value = UiState.Error(exception.message ?: "Unknown error occurred")
-                }
+            val result = vendorRepository.getWorkOrders()
+            when (result) {
+                is Result.Success -> _workOrderState.value = UiState.Success(result.value)
+                is Result.Failure -> _workOrderState.value = UiState.Error(result.exception.message ?: "Unknown error occurred")
+            }
         }
     }
     
     fun loadVendorDetail(id: String) {
         viewModelScope.launch {
             _vendorDetailState.value = UiState.Loading
-            vendorRepository.getVendor(id)
-                .onSuccess { response ->
-                    _vendorDetailState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
-                    _vendorDetailState.value = UiState.Error(exception.message ?: "Unknown error occurred")
-                }
+            val result = vendorRepository.getVendor(id)
+            when (result) {
+                is Result.Success -> _vendorDetailState.value = UiState.Success(result.value)
+                is Result.Failure -> _vendorDetailState.value = UiState.Error(result.exception.message ?: "Unknown error occurred")
+            }
         }
     }
     
     fun loadWorkOrderDetail(id: String) {
         viewModelScope.launch {
             _workOrderDetailState.value = UiState.Loading
-            vendorRepository.getWorkOrder(id)
-                .onSuccess { response ->
-                    _workOrderDetailState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
-                    _workOrderDetailState.value = UiState.Error(exception.message ?: "Unknown error occurred")
-                }
+            val result = vendorRepository.getWorkOrder(id)
+            when (result) {
+                is Result.Success -> _workOrderDetailState.value = UiState.Success(result.value)
+                is Result.Failure -> _workOrderDetailState.value = UiState.Error(result.exception.message ?: "Unknown error occurred")
+            }
         }
     }
     
@@ -100,17 +92,16 @@ class VendorViewModel @Inject constructor(
         contractEnd: String
     ) {
         viewModelScope.launch {
-            vendorRepository.createVendor(
+            val createResult = vendorRepository.createVendor(
                 name, contactPerson, phoneNumber, email, specialty, address,
                 licenseNumber, insuranceInfo, contractStart, contractEnd
             )
-                .onSuccess { response ->
-                    // Optionally refresh vendor list after creation
-                    loadVendors()
-                }
-                .onFailure { exception ->
+            when (createResult) {
+                is Result.Success -> loadVendors()
+                is Result.Failure -> {
                     // Handle error - could emit to a separate error state flow
                 }
+            }
         }
     }
     
@@ -124,16 +115,15 @@ class VendorViewModel @Inject constructor(
         estimatedCost: Double
     ) {
         viewModelScope.launch {
-            vendorRepository.createWorkOrder(
+            val createWorkOrderResult = vendorRepository.createWorkOrder(
                 title, description, category, priority, propertyId, reporterId, estimatedCost
             )
-                .onSuccess { response ->
-                    // Optionally refresh work order list after creation
-                    loadWorkOrders()
-                }
-                .onFailure { exception ->
+            when (createWorkOrderResult) {
+                is Result.Success -> loadWorkOrders()
+                is Result.Failure -> {
                     // Handle error - could emit to a separate error state flow
                 }
+            }
         }
     }
 }

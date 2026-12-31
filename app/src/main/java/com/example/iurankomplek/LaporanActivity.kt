@@ -96,23 +96,23 @@ class LaporanActivity : BaseActivity() {
             )
 
             withContext(Dispatchers.Main) {
-                result.fold(
-                    onSuccess = { exportResult ->
-                        lastExportResult = exportResult
+                when (result) {
+                    is Result.Success -> {
+                        lastExportResult = result.value
                         Toast.makeText(
                             this@LaporanActivity,
                             getString(R.string.export_success),
                             Constants.Toast.DURATION_LONG
                         ).show()
-                    },
-                    onFailure = { error ->
+                    }
+                    is Result.Failure -> {
                         Toast.makeText(
                             this@LaporanActivity,
-                            getString(R.string.export_failed) + ": ${error.message}",
+                            getString(R.string.export_failed) + ": ${result.exception.message}",
                             Constants.Toast.DURATION_LONG
                         ).show()
                     }
-                )
+                }
             }
         }
     }
@@ -144,22 +144,23 @@ class LaporanActivity : BaseActivity() {
             )
 
             withContext(Dispatchers.Main) {
-                result.fold(
-                    onSuccess = { exportResult ->
+                when (result) {
+                    is Result.Success -> {
+                        val exportResult = result.value
                         val shareIntent = reportExporter.createShareIntent(
                             exportResult.uri,
                             format
                         )
                         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_report)))
-                    },
-                    onFailure = { error ->
+                    }
+                    is Result.Failure -> {
                         Toast.makeText(
                             this@LaporanActivity,
-                            getString(R.string.export_failed) + ": ${error.message}",
+                            getString(R.string.export_failed) + ": ${result.exception.message}",
                             Constants.Toast.DURATION_LONG
                         ).show()
                     }
-                )
+                }
             }
         }
     }

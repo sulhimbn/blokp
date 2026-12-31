@@ -2,6 +2,7 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
@@ -32,6 +33,9 @@ class FinancialViewModelTest {
     @Mock
     private lateinit var eventBus: EventBus
 
+    @Mock
+    private lateinit var transactionRepository: TransactionRepository
+
     private lateinit var viewModel: FinancialViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -39,7 +43,7 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
     }
 
     @After
@@ -69,7 +73,7 @@ class FinancialViewModelTest {
             message = "Financial data fetched successfully",
             data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Success(mockResponse))
 
         viewModel.loadFinancialData()
 
@@ -99,7 +103,7 @@ class FinancialViewModelTest {
             message = "Financial data fetched successfully",
             data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -119,7 +123,7 @@ class FinancialViewModelTest {
     @Test
     fun `loadFinancialData should emit Error state when repository returns error`() = runTest {
         val errorMessage = "Network error occurred"
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.failure(IOException(errorMessage)))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Failure(IOException(errorMessage)))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -151,7 +155,7 @@ class FinancialViewModelTest {
             message = "Financial data fetched successfully",
             data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Success(mockResponse))
 
         viewModel.loadFinancialData()
         viewModel.loadFinancialData()
@@ -166,7 +170,7 @@ class FinancialViewModelTest {
             message = "No financial data found",
             data = emptyList()
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -204,7 +208,7 @@ class FinancialViewModelTest {
             message = "Financial data fetched successfully",
             data = invalidData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.Success(mockResponse))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()

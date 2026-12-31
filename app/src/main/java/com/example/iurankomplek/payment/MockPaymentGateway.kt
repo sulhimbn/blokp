@@ -23,9 +23,9 @@ class MockPaymentGateway : PaymentGateway {
                 metadata = request.metadata
             )
             
-            Result.success(response)
+            Result.Success(response)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 
@@ -43,9 +43,9 @@ class MockPaymentGateway : PaymentGateway {
                 reason = "Mock refund"
             )
             
-            Result.success(response)
+            Result.Success(response)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 
@@ -61,9 +61,9 @@ class MockPaymentGateway : PaymentGateway {
     override suspend fun getPaymentStatus(transactionId: String): Result<PaymentStatus> {
         return try {
             // In a real implementation, this would query the payment gateway for status
-            Result.success(PaymentStatus.COMPLETED)
+            Result.Success(PaymentStatus.COMPLETED)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.Failure(e)
         }
     }
 }
