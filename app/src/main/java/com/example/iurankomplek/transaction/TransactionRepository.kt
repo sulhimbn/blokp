@@ -60,20 +60,34 @@ class TransactionRepository @Inject constructor(
             val transaction = Transaction.create(request)
             transactionDao.insert(transaction)
 
-            val paymentResult = paymentGateway.processPayment(request)
-            paymentResult.onSuccess { response ->
-                val updatedTransaction = transaction.copy(
-                    status = PaymentStatus.COMPLETED,
-                    updatedAt = Calendar.getInstance().time
-                )
-                transactionDao.update(updatedTransaction)
-            }.onFailure { error ->
+            val paymentResult = try {
+                paymentGateway.processPayment(request)
+            } catch (e: Exception) {
+                // Gateway threw - mark transaction as FAILED instead of leaving it stuck in PENDING
                 val failedTransaction = transaction.copy(
                     status = PaymentStatus.FAILED,
                     updatedAt = Calendar.getInstance().time
                 )
                 transactionDao.update(failedTransaction)
+                Result.failure(e)
             }
+
+            paymentResult.fold(
+                onSuccess = { response ->
+                    val updatedTransaction = transaction.copy(
+                        status = PaymentStatus.COMPLETED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(updatedTransaction)
+                },
+                onFailure = { error ->
+                    val failedTransaction = transaction.copy(
+                        status = PaymentStatus.FAILED,
+                        updatedAt = Calendar.getInstance().time
+                    )
+                    transactionDao.update(failedTransaction)
+                }
+            )
 
             paymentResult.map { transaction }
         } catch (e: Exception) {

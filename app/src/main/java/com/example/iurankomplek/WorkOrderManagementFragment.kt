@@ -50,7 +50,7 @@ class WorkOrderManagementFragment : Fragment() {
         }
         
         workOrderRecyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = LinearLayoutManager(requireContext())
             adapter = workOrderAdapter
         }
     }

@@ -38,7 +38,7 @@ class CommunityFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         
         adapter = CommunityPostAdapter()
-        binding.rvCommunity.layoutManager = LinearLayoutManager(context)
+        binding.rvCommunity.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCommunity.adapter = adapter
         
         observeCommunityPosts()

@@ -36,13 +36,14 @@ class VendorViewModel @Inject constructor(
         
         viewModelScope.launch {
             _vendorState.value = UiState.Loading
-            vendorRepository.getVendors()
-                .onSuccess { response ->
+            vendorRepository.getVendors().fold(
+                onSuccess = { response ->
                     _vendorState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
+                },
+                onFailure = { exception ->
                     _vendorState.value = UiState.Error(exception.message ?: "Unknown error occurred")
                 }
+            )
         }
     }
     
@@ -51,39 +52,42 @@ class VendorViewModel @Inject constructor(
         
         viewModelScope.launch {
             _workOrderState.value = UiState.Loading
-            vendorRepository.getWorkOrders()
-                .onSuccess { response ->
+            vendorRepository.getWorkOrders().fold(
+                onSuccess = { response ->
                     _workOrderState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
+                },
+                onFailure = { exception ->
                     _workOrderState.value = UiState.Error(exception.message ?: "Unknown error occurred")
                 }
+            )
         }
     }
     
     fun loadVendorDetail(id: String) {
         viewModelScope.launch {
             _vendorDetailState.value = UiState.Loading
-            vendorRepository.getVendor(id)
-                .onSuccess { response ->
+            vendorRepository.getVendor(id).fold(
+                onSuccess = { response ->
                     _vendorDetailState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
+                },
+                onFailure = { exception ->
                     _vendorDetailState.value = UiState.Error(exception.message ?: "Unknown error occurred")
                 }
+            )
         }
     }
     
     fun loadWorkOrderDetail(id: String) {
         viewModelScope.launch {
             _workOrderDetailState.value = UiState.Loading
-            vendorRepository.getWorkOrder(id)
-                .onSuccess { response ->
+            vendorRepository.getWorkOrder(id).fold(
+                onSuccess = { response ->
                     _workOrderDetailState.value = UiState.Success(response)
-                }
-                .onFailure { exception ->
+                },
+                onFailure = { exception ->
                     _workOrderDetailState.value = UiState.Error(exception.message ?: "Unknown error occurred")
                 }
+            )
         }
     }
     
@@ -104,13 +108,15 @@ class VendorViewModel @Inject constructor(
                 name, contactPerson, phoneNumber, email, specialty, address,
                 licenseNumber, insuranceInfo, contractStart, contractEnd
             )
-                .onSuccess { response ->
-                    // Optionally refresh vendor list after creation
-                    loadVendors()
-                }
-                .onFailure { exception ->
-                    // Handle error - could emit to a separate error state flow
-                }
+                .fold(
+                    onSuccess = { response ->
+                        // Optionally refresh vendor list after creation
+                        loadVendors()
+                    },
+                    onFailure = { exception ->
+                        // Handle error - could emit to a separate error state flow
+                    }
+                )
         }
     }
     
@@ -127,13 +133,15 @@ class VendorViewModel @Inject constructor(
             vendorRepository.createWorkOrder(
                 title, description, category, priority, propertyId, reporterId, estimatedCost
             )
-                .onSuccess { response ->
-                    // Optionally refresh work order list after creation
-                    loadWorkOrders()
-                }
-                .onFailure { exception ->
-                    // Handle error - could emit to a separate error state flow
-                }
+                .fold(
+                    onSuccess = { response ->
+                        // Optionally refresh work order list after creation
+                        loadWorkOrders()
+                    },
+                    onFailure = { exception ->
+                        // Handle error - could emit to a separate error state flow
+                    }
+                )
         }
     }
 }

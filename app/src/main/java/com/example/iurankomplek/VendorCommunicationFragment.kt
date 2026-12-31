@@ -50,7 +50,7 @@ class VendorCommunicationFragment : Fragment() {
         }
         
         vendorRecyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = LinearLayoutManager(requireContext())
             adapter = vendorAdapter
         }
     }

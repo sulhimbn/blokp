@@ -34,7 +34,7 @@ class AnnouncementsFragment : Fragment() {
         binding = FragmentAnnouncementsBinding.inflate(inflater, container, false)
 
         adapter = AnnouncementAdapter()
-        binding.rvAnnouncements.layoutManager = LinearLayoutManager(context)
+        binding.rvAnnouncements.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAnnouncements.adapter = adapter
 
         observeViewModel()

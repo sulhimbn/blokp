@@ -34,7 +34,7 @@ class MessagesFragment : Fragment() {
         binding = FragmentMessagesBinding.inflate(inflater, container, false)
 
         adapter = MessageAdapter()
-        binding.rvMessages.layoutManager = LinearLayoutManager(context)
+        binding.rvMessages.layoutManager = LinearLayoutManager(requireContext())
         binding.rvMessages.adapter = adapter
 
         observeViewModel()
