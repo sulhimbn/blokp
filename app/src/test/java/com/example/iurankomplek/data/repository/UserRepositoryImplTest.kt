@@ -3,6 +3,8 @@ package com.example.iurankomplek.data.repository
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.network.ApiService
+import com.example.iurankomplek.session.UserSessionManager
+import com.example.iurankomplek.utils.CacheManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
@@ -25,6 +27,9 @@ class UserRepositoryImplTest {
     @Mock
     private lateinit var apiService: ApiService
 
+    @Mock
+    private lateinit var sessionManager: UserSessionManager
+
     private lateinit var repository: UserRepositoryImpl
     private val testDispatcher = StandardTestDispatcher()
 
@@ -32,7 +37,8 @@ class UserRepositoryImplTest {
     fun setup() {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(testDispatcher)
-        repository = UserRepositoryImpl(apiService)
+        CacheManager.getInstance().clearSync()
+        repository = UserRepositoryImpl(apiService, sessionManager)
     }
 
     @After
@@ -86,8 +92,8 @@ class UserRepositoryImplTest {
     @Test
     fun `getUsers should retry on SocketTimeoutException`() = runTest {
         `when`(apiService.getUsers())
-            .thenThrow(SocketTimeoutException())
-            .thenThrow(SocketTimeoutException())
+            .thenAnswer { throw SocketTimeoutException() }
+            .thenAnswer { throw SocketTimeoutException() }
             .thenReturn(Response.success(UserResponse(success = true, message = "Success", data = emptyList())))
 
         val result = repository.getUsers()
@@ -114,7 +120,7 @@ class UserRepositoryImplTest {
         val mockResponse = UserResponse(success = true, message = "Success", data = mockData)
 
         `when`(apiService.getUsers())
-            .thenThrow(UnknownHostException())
+            .thenAnswer { throw UnknownHostException() }
             .thenReturn(Response.success(mockResponse))
 
         val result = repository.getUsers()
@@ -128,7 +134,7 @@ class UserRepositoryImplTest {
         val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
 
         `when`(apiService.getUsers())
-            .thenThrow(SSLException("SSL error"))
+            .thenAnswer { throw SSLException("SSL error") }
             .thenReturn(Response.success(mockResponse))
 
         val result = repository.getUsers()
@@ -140,7 +146,7 @@ class UserRepositoryImplTest {
     @Test
     fun `getUsers should return failure after max retries on SocketTimeoutException`() = runTest {
         `when`(apiService.getUsers())
-            .thenThrow(SocketTimeoutException())
+            .thenAnswer { throw SocketTimeoutException() }
 
         val result = repository.getUsers()
 
@@ -150,7 +156,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should not retry on non-retryable exception`() = runTest {
-        `when`(apiService.getUsers()).thenThrow(IOException("File not found"))
+        `when`(apiService.getUsers()).thenAnswer { throw IOException("File not found") }
 
         val result = repository.getUsers()
 
@@ -263,7 +269,7 @@ class UserRepositoryImplTest {
         val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
 
         `when`(apiService.getUsers())
-            .thenThrow(SocketTimeoutException())
+            .thenAnswer { throw SocketTimeoutException() }
             .thenReturn(Response.error(500, okhttp3.ResponseBody.create(null, "Internal Server Error")))
             .thenReturn(Response.success(mockResponse))
 
@@ -288,7 +294,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should return failure on IOException`() = runTest {
-        `when`(apiService.getUsers()).thenThrow(IOException("Network error"))
+        `when`(apiService.getUsers()).thenAnswer { throw IOException("Network error") }
 
         val result = repository.getUsers()
 

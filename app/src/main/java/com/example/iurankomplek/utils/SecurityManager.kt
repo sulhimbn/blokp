@@ -1,7 +1,5 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
-
 /**
  * SecurityManager handles various security-related tasks including
  * certificate monitoring, security checks, and security configuration management.
@@ -31,7 +29,7 @@ object SecurityManager {
     fun validateSecurityConfiguration(): Boolean {
         // Check that certificate pinning is configured
         // In a real implementation, this would perform actual validation
-        Log.d(TAG, "Validating security configuration...")
+        AppLogger.d(TAG, "Validating security configuration...")
         return true
     }
     

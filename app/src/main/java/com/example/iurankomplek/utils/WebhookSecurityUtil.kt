@@ -1,6 +1,5 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
 import com.example.iurankomplek.BuildConfig
 import java.nio.charset.StandardCharsets
 import javax.crypto.Mac
@@ -25,7 +24,7 @@ object WebhookSecurityUtil {
         get() = if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) {
             BuildConfig.WEBHOOK_SECRET
         } else {
-            Log.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
+            AppLogger.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
             Constants.Security.WEBHOOK_SECRET_KEY
         }
     
@@ -54,31 +53,31 @@ object WebhookSecurityUtil {
     ): VerificationResult {
         // Step 1: Validate signature presence
         if (signature.isNullOrBlank()) {
-            Log.w(TAG, "Webhook verification failed: Missing signature header")
+            AppLogger.w(TAG, "Webhook verification failed: Missing signature header")
             return VerificationResult.Error("Missing signature")
         }
 
         // Step 2: Validate timestamp presence
         if (timestamp.isNullOrBlank()) {
-            Log.w(TAG, "Webhook verification failed: Missing timestamp header")
+            AppLogger.w(TAG, "Webhook verification failed: Missing timestamp header")
             return VerificationResult.Error("Missing timestamp")
         }
 
         // Step 3: Validate timestamp format and replay attack check
         val timestampResult = validateTimestamp(timestamp)
         if (timestampResult is VerificationResult.Error) {
-            Log.w(TAG, "Webhook verification failed: ${timestampResult.reason}")
+            AppLogger.w(TAG, "Webhook verification failed: ${timestampResult.reason}")
             return timestampResult
         }
 
         // Step 4: Verify HMAC signature
         val signatureResult = verifySignature(payload, timestamp, signature)
         if (signatureResult is VerificationResult.Error) {
-            Log.w(TAG, "Webhook verification failed: ${signatureResult.reason}")
+            AppLogger.w(TAG, "Webhook verification failed: ${signatureResult.reason}")
             return signatureResult
         }
 
-        Log.d(TAG, "Webhook signature verified successfully")
+        AppLogger.d(TAG, "Webhook signature verified successfully")
         return VerificationResult.Success
     }
 
@@ -95,14 +94,14 @@ object WebhookSecurityUtil {
             val toleranceSeconds = Constants.Security.WEBHOOK_TIMESTAMP_TOLERANCE_MS / 1000
 
             if (timeDiffSeconds > toleranceSeconds) {
-                Log.w(TAG, "Webhook timestamp validation failed: Timestamp outside tolerance window. " +
+                AppLogger.w(TAG, "Webhook timestamp validation failed: Timestamp outside tolerance window. " +
                         "Difference: $timeDiffSeconds seconds, Tolerance: $toleranceSeconds seconds")
                 VerificationResult.Error("Timestamp outside allowed window (replay attack suspected)")
             } else {
                 VerificationResult.Success
             }
         } catch (e: NumberFormatException) {
-            Log.w(TAG, "Webhook timestamp validation failed: Invalid timestamp format: $timestamp")
+            AppLogger.w(TAG, "Webhook timestamp validation failed: Invalid timestamp format: $timestamp")
             VerificationResult.Error("Invalid timestamp format")
         }
     }
@@ -137,11 +136,11 @@ object WebhookSecurityUtil {
             if (constantTimeEquals(providedHash, computedHash)) {
                 VerificationResult.Success
             } else {
-                Log.w(TAG, "Webhook signature verification failed: Signature mismatch")
+                AppLogger.w(TAG, "Webhook signature verification failed: Signature mismatch")
                 VerificationResult.Error("Invalid signature")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Webhook signature verification error: ${e.message}", e)
+            AppLogger.e(TAG, "Webhook signature verification error: ${e.message}", e)
             VerificationResult.Error("Signature verification error")
         }
     }

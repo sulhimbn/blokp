@@ -66,7 +66,8 @@ class EventBus @Inject constructor() {
      * @return true if the event was successfully emitted, false otherwise
      */
     suspend fun publish(event: AppEvent): Boolean {
-        return _events.tryEmit(event)
+        _events.emit(event)
+        return true
     }
     
     /**

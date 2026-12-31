@@ -2,11 +2,13 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.UserRepository
+import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.utils.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -29,6 +31,9 @@ class UserViewModelTest {
     @Mock
     private lateinit var userRepository: UserRepository
 
+    @Mock
+    private lateinit var eventBus: com.example.iurankomplek.event.EventBus
+
     private lateinit var viewModel: UserViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -36,7 +41,9 @@ class UserViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = UserViewModel(userRepository)
+        viewModel = UserViewModel(userRepository, eventBus)
+        // Stub the event bus so observeEvents() collects from an empty flow
+        Mockito.`when`(eventBus.events).thenReturn(MutableSharedFlow<AppEvent>(replay = 0))
     }
 
     @After
@@ -125,7 +132,7 @@ class UserViewModelTest {
         advanceUntilIdle()
         val state = viewModel.usersState.value
         assertTrue(state is UiState.Error)
-        assertEquals(errorMessage, (state as UiState.Error).message)
+        assertEquals(errorMessage, (state as UiState.Error).error)
     }
 
     @Test
@@ -159,6 +166,7 @@ class UserViewModelTest {
         viewModel.loadUsers()
 
         // Then
+        advanceUntilIdle()
         // Verify that userRepository.getUsers() was only called once
         Mockito.verify(userRepository).getUsers()
     }

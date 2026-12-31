@@ -2,11 +2,14 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -18,6 +21,7 @@ import org.mockito.Mock
 import org.mockito.Mockito
 import org.mockito.junit.MockitoJUnitRunner
 import java.io.IOException
+import com.example.iurankomplek.payment.PaymentStatus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(MockitoJUnitRunner::class)
@@ -32,6 +36,9 @@ class FinancialViewModelTest {
     @Mock
     private lateinit var eventBus: EventBus
 
+    @Mock
+    private lateinit var transactionRepository: com.example.iurankomplek.transaction.TransactionRepository
+
     private lateinit var viewModel: FinancialViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -39,7 +46,12 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
+        // Stub the event bus so observeEvents() collects from an empty flow
+        Mockito.`when`(eventBus.events).thenReturn(MutableSharedFlow<AppEvent>(replay = 0))
+        // Stub transaction repository so calculateFinancialSummary doesn't NPE on a null flow
+        Mockito.`when`(transactionRepository.getTransactionsByStatus(PaymentStatus.COMPLETED))
+            .thenReturn(flowOf(emptyList()))
     }
 
     @After
@@ -156,6 +168,7 @@ class FinancialViewModelTest {
         viewModel.loadFinancialData()
         viewModel.loadFinancialData()
 
+        advanceUntilIdle()
         Mockito.verify(pemanfaatanRepository).getPemanfaatan()
     }
 

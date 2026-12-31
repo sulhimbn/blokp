@@ -1,6 +1,5 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.Collections
@@ -60,7 +59,7 @@ class CacheManager private constructor() {
         fun setMaxCacheSize(size: Int) {
             if (size > 0) {
                 maxCacheSize = size
-                Log.d(TAG, "Max cache size set to: $size")
+                AppLogger.d(TAG, "Max cache size set to: $size")
             }
         }
     }
@@ -86,7 +85,7 @@ class CacheManager private constructor() {
             cache[key] = entry
         }
         
-        Log.d(TAG, "Cached entry for key: $key, TTL: ${ttlMs}ms, cache size: ${cache.size}")
+        AppLogger.d(TAG, "Cached entry for key: $key, TTL: ${ttlMs}ms, cache size: ${cache.size}")
     }
 
     /**
@@ -103,12 +102,12 @@ class CacheManager private constructor() {
         return mutex.withLock {
             val entry = cache[key] as CacheEntry<T>?
             if (entry == null) {
-                Log.d(TAG, "Cache miss for key: $key")
+                AppLogger.d(TAG, "Cache miss for key: $key")
                 return@withLock null
             }
 
             if (System.currentTimeMillis() > entry.expiryTime) {
-                Log.d(TAG, "Cache expired for key: $key")
+                AppLogger.d(TAG, "Cache expired for key: $key")
                 synchronized(cache) {
                     cache.remove(key)
                 }
@@ -116,7 +115,7 @@ class CacheManager private constructor() {
             }
 
             // get() automatically moves this entry to end due to accessOrder=true
-            Log.d(TAG, "Cache hit for key: $key")
+            AppLogger.d(TAG, "Cache hit for key: $key")
             entry.value
         }
     }
@@ -159,7 +158,7 @@ class CacheManager private constructor() {
             synchronized(cache) {
                 cache.remove(key)
             }
-            Log.d(TAG, "Removed cache entry for key: $key")
+            AppLogger.d(TAG, "Removed cache entry for key: $key")
         }
     }
 
@@ -171,7 +170,7 @@ class CacheManager private constructor() {
             synchronized(cache) {
                 cache.clear()
             }
-            Log.d(TAG, "Cache cleared")
+            AppLogger.d(TAG, "Cache cleared")
         }
     }
 
@@ -182,7 +181,7 @@ class CacheManager private constructor() {
         synchronized(cache) {
             cache.clear()
         }
-        Log.d(TAG, "Cache cleared (sync)")
+        AppLogger.d(TAG, "Cache cleared (sync)")
     }
 
     /**
@@ -224,7 +223,7 @@ class CacheManager private constructor() {
             }
             
             if (expiredKeys.isNotEmpty()) {
-                Log.d(TAG, "Evicted ${expiredKeys.size} expired cache entries")
+                AppLogger.d(TAG, "Evicted ${expiredKeys.size} expired cache entries")
             }
         }
     }

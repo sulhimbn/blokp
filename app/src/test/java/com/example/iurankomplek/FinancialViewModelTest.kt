@@ -6,6 +6,7 @@ import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.viewmodel.FinancialViewModel
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -14,6 +15,8 @@ import org.mockito.Mock
 import org.mockito.Mockito.*
 import org.mockito.MockitoAnnotations
 import org.mockito.junit.MockitoJUnitRunner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.*
 
 /**
  * Unit tests for FinancialViewModel
@@ -28,12 +31,29 @@ class FinancialViewModelTest {
     @Mock
     private lateinit var mockUserObserver: Observer<String>
 
+    @Mock
+    private lateinit var pemanfaatanRepository: com.example.iurankomplek.data.repository.PemanfaatanRepository
+
+    @Mock
+    private lateinit var eventBus: com.example.iurankomplek.event.EventBus
+
+    @Mock
+    private lateinit var transactionRepository: com.example.iurankomplek.transaction.TransactionRepository
+
     private lateinit var viewModel: FinancialViewModel
+
+    private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
         MockitoAnnotations.openMocks(this)
-        viewModel = FinancialViewModel()
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
+    }
+
+    @After
+    fun teardown() {
+        Dispatchers.resetMain()
     }
 
     @Test

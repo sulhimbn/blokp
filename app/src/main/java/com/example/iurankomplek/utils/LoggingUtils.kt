@@ -1,7 +1,5 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
-
 /**
  * Centralized logging utilities for the application
  * Provides consistent logging format and log level control
@@ -23,7 +21,7 @@ object LoggingUtils {
      */
     fun d(message: String, tag: String = DEFAULT_TAG) {
         if (isDebugEnabled) {
-            Log.d(tag, message)
+            AppLogger.d(tag, message)
         }
     }
     
@@ -31,28 +29,28 @@ object LoggingUtils {
      * Log info message
      */
     fun i(message: String, tag: String = DEFAULT_TAG) {
-        Log.i(tag, message)
+        AppLogger.i(tag, message)
     }
     
     /**
      * Log warning message
      */
     fun w(message: String, tag: String = DEFAULT_TAG) {
-        Log.w(tag, message)
+        AppLogger.w(tag, message)
     }
     
     /**
      * Log warning with throwable
      */
     fun w(message: String, throwable: Throwable?, tag: String = DEFAULT_TAG) {
-        Log.w(tag, message, throwable)
+        AppLogger.w(tag, message, throwable)
     }
     
     /**
      * Log error message
      */
     fun e(message: String, throwable: Throwable? = null, tag: String = DEFAULT_TAG) {
-        Log.e(tag, message, throwable)
+        AppLogger.e(tag, message, throwable)
     }
     
     /**
@@ -60,7 +58,7 @@ object LoggingUtils {
      */
     fun v(message: String, tag: String = DEFAULT_TAG) {
         if (isDebugEnabled) {
-            Log.v(tag, message)
+            AppLogger.v(tag, message)
         }
     }
     
@@ -68,7 +66,7 @@ object LoggingUtils {
      * Log network security warning
      */
     fun logNetworkSecurityWarning(message: String) {
-        Log.w(Constants.Tags.SECURITY_MANAGER, "[NETWORK_SECURITY] $message")
+        AppLogger.w(Constants.Tags.SECURITY_MANAGER, "[NETWORK_SECURITY] $message")
     }
     
     /**

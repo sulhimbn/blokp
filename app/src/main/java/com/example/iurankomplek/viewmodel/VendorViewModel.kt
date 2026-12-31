@@ -25,6 +25,9 @@ class VendorViewModel @Inject constructor(
     private val _workOrderState = MutableStateFlow<UiState<WorkOrderResponse>>(UiState.Loading)
     val workOrderState: StateFlow<UiState<WorkOrderResponse>> = _workOrderState
     
+    private var vendorIsLoading = false
+    private var workOrderIsLoading = false
+    
     private val _vendorDetailState = MutableStateFlow<UiState<SingleVendorResponse>>(UiState.Loading)
     val vendorDetailState: StateFlow<UiState<SingleVendorResponse>> = _vendorDetailState
     
@@ -32,31 +35,37 @@ class VendorViewModel @Inject constructor(
     val workOrderDetailState: StateFlow<UiState<SingleWorkOrderResponse>> = _workOrderDetailState
     
     fun loadVendors() {
-        if (_vendorState.value is UiState.Loading) return // Prevent duplicate calls
+        if (vendorIsLoading) return
+        vendorIsLoading = true
         
         viewModelScope.launch {
             _vendorState.value = UiState.Loading
             vendorRepository.getVendors()
                 .onSuccess { response ->
                     _vendorState.value = UiState.Success(response)
+                    vendorIsLoading = false
                 }
                 .onFailure { exception ->
                     _vendorState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+                    vendorIsLoading = false
                 }
         }
     }
     
     fun loadWorkOrders() {
-        if (_workOrderState.value is UiState.Loading) return // Prevent duplicate calls
+        if (workOrderIsLoading) return
+        workOrderIsLoading = true
         
         viewModelScope.launch {
             _workOrderState.value = UiState.Loading
             vendorRepository.getWorkOrders()
                 .onSuccess { response ->
                     _workOrderState.value = UiState.Success(response)
+                    workOrderIsLoading = false
                 }
                 .onFailure { exception ->
                     _workOrderState.value = UiState.Error(exception.message ?: "Unknown error occurred")
+                    workOrderIsLoading = false
                 }
         }
     }
