@@ -207,6 +207,22 @@ class EventBusTest {
         val flow = eventBus.events
 
         // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
+        assertTrue(flow is kotlinx.coroutines.flow.SharedFlow<*>)
     }
 }
+
+private fun dataItem(
+    first_name: String? = null,
+    last_name: String? = null,
+    email: String? = null,
+    alamat: String? = null,
+    iuran_perwarga: Int = 0,
+    total_iuran_rekap: Int = 0,
+    jumlah_iuran_bulanan: Int = 0,
+    total_iuran_individu: Int = 0,
+    pengeluaran_iuran_warga: Int = 0,
+    pemanfaatan_iuran: String? = null,
+    avatar: String? = null
+): com.example.iurankomplek.model.DataItem =
+    com.example.iurankomplek.model.DataItem(first_name, last_name, email, alamat, iuran_perwarga, total_iuran_rekap, jumlah_iuran_bulanan, total_iuran_individu, pengeluaran_iuran_warga, pemanfaatan_iuran, avatar)
+

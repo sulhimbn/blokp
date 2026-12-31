@@ -18,7 +18,11 @@ class ExampleInstrumentedTest {
     @Test
     fun useAppContext() {
         // Context of the app under test.
+        //
+        // NOTE: app/build.gradle sets applicationId "com.example.blokp" while the Kotlin
+        // namespace is com.example.iurankomplek. InstrumentationRegistry.targetContext
+        // uses the applicationId, not the namespace, so the old assertion here would fail.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.example.iurankomplek", appContext.packageName)
+        assertEquals("com.example.blokp", appContext.packageName)
     }
 }

@@ -29,7 +29,7 @@ class ErrorHandlerTest {
     @Test
     fun `handleError should return correct message for 401 HttpException`() {
         val errorResponse = ResponseBody.create(null, "Unauthorized")
-        val exception = HttpException(response = okhttp3.Response.Builder()
+        val exception = HttpException(okhttp3.Response.Builder()
             .code(401)
             .request(okhttp3.Request.Builder().url("https://test.com").build())
             .message("Unauthorized")
@@ -41,7 +41,7 @@ class ErrorHandlerTest {
     @Test
     fun `handleError should return correct message for 403 HttpException`() {
         val errorResponse = ResponseBody.create(null, "Forbidden")
-        val exception = HttpException(response = okhttp3.Response.Builder()
+        val exception = HttpException(okhttp3.Response.Builder()
             .code(403)
             .request(okhttp3.Request.Builder().url("https://test.com").build())
             .message("Forbidden")
@@ -53,7 +53,7 @@ class ErrorHandlerTest {
     @Test
     fun `handleError should return correct message for 404 HttpException`() {
         val errorResponse = ResponseBody.create(null, "Not Found")
-        val exception = HttpException(response = okhttp3.Response.Builder()
+        val exception = HttpException(okhttp3.Response.Builder()
             .code(404)
             .request(okhttp3.Request.Builder().url("https://test.com").build())
             .message("Not Found")
@@ -65,7 +65,7 @@ class ErrorHandlerTest {
     @Test
     fun `handleError should return correct message for 500 HttpException`() {
         val errorResponse = ResponseBody.create(null, "Internal Server Error")
-        val exception = HttpException(response = okhttp3.Response.Builder()
+        val exception = HttpException(okhttp3.Response.Builder()
             .code(500)
             .request(okhttp3.Request.Builder().url("https://test.com").build())
             .message("Internal Server Error")
@@ -77,7 +77,7 @@ class ErrorHandlerTest {
     @Test
     fun `handleError should return generic message for unknown HTTP error code`() {
         val errorResponse = ResponseBody.create(null, "I'm a teapot")
-        val exception = HttpException(response = okhttp3.Response.Builder()
+        val exception = HttpException(okhttp3.Response.Builder()
             .code(418)
             .request(okhttp3.Request.Builder().url("https://test.com").build())
             .message("I'm a teapot")
@@ -128,3 +128,19 @@ class ErrorHandlerTest {
         assertEquals("An error occurred: Invalid state", result)
     }
 }
+
+private fun dataItem(
+    first_name: String? = null,
+    last_name: String? = null,
+    email: String? = null,
+    alamat: String? = null,
+    iuran_perwarga: Int = 0,
+    total_iuran_rekap: Int = 0,
+    jumlah_iuran_bulanan: Int = 0,
+    total_iuran_individu: Int = 0,
+    pengeluaran_iuran_warga: Int = 0,
+    pemanfaatan_iuran: String? = null,
+    avatar: String? = null
+): com.example.iurankomplek.model.DataItem =
+    com.example.iurankomplek.model.DataItem(first_name, last_name, email, alamat, iuran_perwarga, total_iuran_rekap, jumlah_iuran_bulanan, total_iuran_individu, pengeluaran_iuran_warga, pemanfaatan_iuran, avatar)
+

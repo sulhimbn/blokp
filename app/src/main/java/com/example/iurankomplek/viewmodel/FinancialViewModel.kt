@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import javax.inject.Inject
 
 data class FinancialSummary(
@@ -46,6 +47,7 @@ class FinancialViewModel @Inject constructor(
 
     private val _financialState = MutableStateFlow<FinancialDataState>(FinancialDataState.Loading)
     val financialState: StateFlow<FinancialDataState> = _financialState
+    private var loadJob: Job? = null
 
     init {
         observeEvents()
@@ -66,21 +68,27 @@ class FinancialViewModel @Inject constructor(
     }
 
     fun loadFinancialData() {
-        if (_financialState.value is FinancialDataState.Loading) return
+        // Suppress duplicate calls while a load is in flight, but allow the
+        // initial load to proceed (the state starts as Loading).
+        if (loadJob?.isActive == true) return
 
-        viewModelScope.launch {
-            _financialState.value = FinancialDataState.Loading
-            pemanfaatanRepository.getPemanfaatan()
-                .onSuccess { response ->
-                    val items = response.data
-                    val summary = calculateFinancialSummary(items)
-                    _financialState.value = FinancialDataState.Success(response, summary)
-                }
-                .onFailure { exception ->
-                    _financialState.value = FinancialDataState.Error(
-                        exception.message ?: "Unknown error occurred"
-                    )
-                }
+        loadJob = viewModelScope.launch {
+            try {
+                _financialState.value = FinancialDataState.Loading
+                pemanfaatanRepository.getPemanfaatan()
+                    .onSuccess { response ->
+                        val items = response.data
+                        val summary = calculateFinancialSummary(items)
+                        _financialState.value = FinancialDataState.Success(response, summary)
+                    }
+                    .onFailure { exception ->
+                        _financialState.value = FinancialDataState.Error(
+                            exception.message ?: "Unknown error occurred"
+                        )
+                    }
+            } finally {
+                loadJob = null
+            }
         }
     }
 

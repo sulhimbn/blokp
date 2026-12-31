@@ -22,8 +22,8 @@ class PemanfaatanAdapterTest {
     @Test
     fun `setPemanfaatan should update adapter data correctly`() {
         val newData = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50),
-            createTestDataItem("Utilities", "Electricity bill", 200, 75)
+            createTestdataItem("Maintenance", "Repair work", 100, 50),
+            createTestdataItem("Utilities", "Electricity bill", 200, 75)
         )
 
         adapter.setPemanfaatan(newData)
@@ -38,7 +38,7 @@ class PemanfaatanAdapterTest {
         assertEquals(0, adapter.itemCount)
 
         val newData = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
+            createTestdataItem("Maintenance", "Repair work", 100, 50)
         )
         adapter.setPemanfaatan(newData)
 
@@ -55,10 +55,10 @@ class PemanfaatanAdapterTest {
     @Test
     fun `PemanfaatanDiffCallback should identify same items correctly`() {
         val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
+            createTestdataItem("Maintenance", "Repair work", 100, 50)
         )
         val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50) // Same pemanfaatan_iuran
+            createTestdataItem("Maintenance", "Repair work", 100, 50) // Same pemanfaatan_iuran
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -70,10 +70,10 @@ class PemanfaatanAdapterTest {
     @Test
     fun `PemanfaatanDiffCallback should identify different items correctly`() {
         val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
+            createTestdataItem("Maintenance", "Repair work", 100, 50)
         )
         val newList = listOf(
-            createTestDataItem("Utilities", "Electricity bill", 200, 75) // Different pemanfaatan_iuran
+            createTestdataItem("Utilities", "Electricity bill", 200, 75) // Different pemanfaatan_iuran
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -84,10 +84,10 @@ class PemanfaatanAdapterTest {
     @Test
     fun `PemanfaatanDiffCallback should identify different contents correctly`() {
         val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
+            createTestdataItem("Maintenance", "Repair work", 100, 50)
         )
         val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work updated", 150, 60) // Same pemanfaatan_iuran but different other fields
+            createTestdataItem("Maintenance", "Repair work updated", 150, 60) // Same pemanfaatan_iuran but different other fields
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -99,11 +99,11 @@ class PemanfaatanAdapterTest {
     @Test
     fun `PemanfaatanDiffCallback should return correct list sizes`() {
         val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50),
-            createTestDataItem("Utilities", "Electricity bill", 200, 75)
+            createTestdataItem("Maintenance", "Repair work", 100, 50),
+            createTestdataItem("Utilities", "Electricity bill", 200, 75)
         )
         val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
+            createTestdataItem("Maintenance", "Repair work", 100, 50)
         )
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
@@ -112,13 +112,13 @@ class PemanfaatanAdapterTest {
         assertEquals(1, diffCallback.getNewListSize())
     }
 
-    private fun createTestDataItem(
+    private fun createTestdataItem(
         pemanfaatan: String,
         description: String,
         totalIuranRekap: Int,
         pengeluaran: Int
     ): DataItem {
-        return DataItem(
+        return dataItem(
             first_name = "Test",
             last_name = "User",
             email = "test@example.com",
@@ -133,3 +133,19 @@ class PemanfaatanAdapterTest {
         )
     }
 }
+
+private fun dataItem(
+    first_name: String? = null,
+    last_name: String? = null,
+    email: String? = null,
+    alamat: String? = null,
+    iuran_perwarga: Int = 0,
+    total_iuran_rekap: Int = 0,
+    jumlah_iuran_bulanan: Int = 0,
+    total_iuran_individu: Int = 0,
+    pengeluaran_iuran_warga: Int = 0,
+    pemanfaatan_iuran: String? = null,
+    avatar: String? = null
+): com.example.iurankomplek.model.DataItem =
+    com.example.iurankomplek.model.DataItem(first_name, last_name, email, alamat, iuran_perwarga, total_iuran_rekap, jumlah_iuran_bulanan, total_iuran_individu, pengeluaran_iuran_warga, pemanfaatan_iuran, avatar)
+

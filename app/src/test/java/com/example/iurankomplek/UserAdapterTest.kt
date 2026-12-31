@@ -22,7 +22,7 @@ class UserAdapterTest {
     @Test
     fun `setUsers should update adapter data correctly`() {
         val newUsers = listOf(
-            DataItem(
+            dataItem(
                 first_name = "John",
                 last_name = "Doe",
                 email = "john.doe@example.com",
@@ -35,7 +35,7 @@ class UserAdapterTest {
                 pemanfaatan_iuran = "Maintenance",
                 avatar = "https://example.com/avatar.jpg"
             ),
-            DataItem(
+            dataItem(
                 first_name = "Jane",
                 last_name = "Smith",
                 email = "jane.smith@example.com",
@@ -59,7 +59,7 @@ class UserAdapterTest {
 
     @Test
     fun `addUser should add valid user to the list`() {
-        val validUser = DataItem(
+        val validUser = dataItem(
             first_name = "Test",
             last_name = "User",
             email = "test.user@example.com",
@@ -90,7 +90,7 @@ class UserAdapterTest {
 
     @Test
     fun `addUser should ignore user with blank email`() {
-        val userWithBlankEmail = DataItem(
+        val userWithBlankEmail = dataItem(
             first_name = "Test",
             last_name = "User",
             email = "", // Blank email
@@ -112,7 +112,7 @@ class UserAdapterTest {
 
     @Test
     fun `addUser should ignore user with blank name fields`() {
-        val userWithBlankNames = DataItem(
+        val userWithBlankNames = dataItem(
             first_name = "", // Blank first name
             last_name = "",  // Blank last name
             email = "test.blank@example.com",
@@ -134,7 +134,7 @@ class UserAdapterTest {
 
     @Test
     fun `addUser should accept user with either first name or last name`() {
-        val userWithFirstNameOnly = DataItem(
+        val userWithFirstNameOnly = dataItem(
             first_name = "Test",
             last_name = "",  // Blank last name
             email = "test.first@example.com",
@@ -157,7 +157,7 @@ class UserAdapterTest {
     @Test
     fun `clear should remove all users from the adapter`() {
         val users = listOf(
-            DataItem(
+            dataItem(
                 first_name = "John",
                 last_name = "Doe",
                 email = "john.doe@example.com",
@@ -184,16 +184,16 @@ class UserAdapterTest {
         assertEquals(0, adapter.itemCount)
 
         val users = listOf(
-            createTestDataItem("John", "Doe", "john@example.com"),
-            createTestDataItem("Jane", "Smith", "jane@example.com")
+            createTestdataItem("John", "Doe", "john@example.com"),
+            createTestdataItem("Jane", "Smith", "jane@example.com")
         )
         adapter.setUsers(users)
 
         assertEquals(2, adapter.itemCount)
     }
 
-    private fun createTestDataItem(firstName: String, lastName: String, email: String): DataItem {
-        return DataItem(
+    private fun createTestdataItem(firstName: String, lastName: String, email: String): DataItem {
+        return dataItem(
             first_name = firstName,
             last_name = lastName,
             email = email,
@@ -208,3 +208,19 @@ class UserAdapterTest {
         )
     }
 }
+
+private fun dataItem(
+    first_name: String? = null,
+    last_name: String? = null,
+    email: String? = null,
+    alamat: String? = null,
+    iuran_perwarga: Int = 0,
+    total_iuran_rekap: Int = 0,
+    jumlah_iuran_bulanan: Int = 0,
+    total_iuran_individu: Int = 0,
+    pengeluaran_iuran_warga: Int = 0,
+    pemanfaatan_iuran: String? = null,
+    avatar: String? = null
+): com.example.iurankomplek.model.DataItem =
+    com.example.iurankomplek.model.DataItem(first_name, last_name, email, alamat, iuran_perwarga, total_iuran_rekap, jumlah_iuran_bulanan, total_iuran_individu, pengeluaran_iuran_warga, pemanfaatan_iuran, avatar)
+
