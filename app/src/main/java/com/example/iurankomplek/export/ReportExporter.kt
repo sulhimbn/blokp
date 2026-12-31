@@ -2,7 +2,6 @@ package com.example.iurankomplek.export
 
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
 import androidx.core.content.FileProvider
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.LaporanSummaryItem
@@ -51,12 +50,18 @@ class ReportExporter(private val context: Context) {
         }
     }
 
+    private fun externalDocumentsDir(): File {
+        // getExternalFilesDir(String) accepts any directory name on all API levels;
+        // avoid Environment.DIRECTORY_DOCUMENTS (added in API 29) for minSdk 24 compatibility.
+        return File(context.getExternalFilesDir("Documents"))
+    }
+
     private fun generatePdfReport(
         dataItems: List<DataItem>,
         summaryItems: List<LaporanSummaryItem>,
         fileName: String
     ): File {
-        val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
+        val file = File(externalDocumentsDir(), fileName)
         
         PdfWriter(file.absolutePath).use { writer ->
             PdfDocument(writer).use { pdfDoc ->
@@ -150,7 +155,7 @@ class ReportExporter(private val context: Context) {
         summaryItems: List<LaporanSummaryItem>,
         fileName: String
     ): File {
-        val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
+        val file = File(externalDocumentsDir(), fileName)
         
         FileWriter(file).use { writer ->
             val csvPrinter = CSVPrinter(writer, CSVFormat.DEFAULT)

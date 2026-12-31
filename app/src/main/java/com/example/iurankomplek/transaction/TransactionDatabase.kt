@@ -38,6 +38,7 @@ abstract class TransactionDatabase : RoomDatabase() {
                     "transaction_database"
                 )
                     .openHelperFactory(factory)
+                    .fallbackToDestructiveMigration()
                     .build()
 
                 INSTANCE = instance

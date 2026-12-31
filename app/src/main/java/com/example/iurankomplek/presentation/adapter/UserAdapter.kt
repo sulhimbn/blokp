@@ -46,16 +46,14 @@ class UserAdapter(
              val firstName = user.first_name ?: ""
              val lastName = user.last_name ?: ""
              if (email.isNotBlank() && (firstName.isNotBlank() || lastName.isNotBlank())) {
-                 users.add(user)
-                 notifyItemInserted(users.lastIndex)
+                val updated = this@UserAdapter.users.toMutableList()
+                updated.add(user)
+                setUsers(updated)
              }
          }
      }
-    
     fun clear(){
-        val size = users.size
-        users.clear()
-        notifyItemRangeRemoved(0, size)
+        setUsers(emptyList())
     }
     
     override fun getItemCount(): Int = users.size

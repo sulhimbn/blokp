@@ -21,7 +21,11 @@ class Converters {
 
     @TypeConverter
     fun toPaymentMethod(value: String): PaymentMethod {
-        return PaymentMethod.valueOf(value)
+        return try {
+            PaymentMethod.valueOf(value)
+        } catch (e: IllegalArgumentException) {
+            PaymentMethod.CREDIT_CARD
+        }
     }
 
     @TypeConverter
@@ -31,7 +35,11 @@ class Converters {
 
     @TypeConverter
     fun toPaymentStatus(value: String): PaymentStatus {
-        return PaymentStatus.valueOf(value)
+        return try {
+            PaymentStatus.valueOf(value)
+        } catch (e: IllegalArgumentException) {
+            PaymentStatus.PENDING
+        }
     }
 
     @TypeConverter
@@ -44,7 +52,13 @@ class Converters {
     fun fromBigDecimal(value: BigDecimal?): String? = value?.toPlainString()
 
     @TypeConverter
-    fun toBigDecimal(value: String?): BigDecimal? = value?.let { BigDecimal(it) }
+    fun toBigDecimal(value: String?): BigDecimal? = value?.let {
+        try {
+            BigDecimal(it)
+        } catch (e: NumberFormatException) {
+            BigDecimal.ZERO
+        }
+    }
 
     @TypeConverter
     fun fromStringMap(value: Map<String, String>?): String? =
