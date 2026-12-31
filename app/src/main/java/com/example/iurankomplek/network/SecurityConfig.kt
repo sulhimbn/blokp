@@ -14,9 +14,10 @@ object SecurityConfig {
         val certificatePinnerBuilder = CertificatePinner.Builder()
             .add("api.apispreadsheets.com", Constants.Security.CERTIFICATE_PINNER)
         
-        // Add backup certificate pin if it's not a placeholder
-        if (!Constants.Security.BACKUP_CERTIFICATE_PINNER.contains("PLACEHOLDER")) {
-            certificatePinnerBuilder.add("api.apispreadsheets.com", Constants.Security.BACKUP_CERTIFICATE_PINNER)
+        // Add backup certificate pin only when it is present and distinct from the primary.
+        val backupPin = Constants.Security.BACKUP_CERTIFICATE_PINNER
+        if (backupPin.isNotBlank() && backupPin != Constants.Security.CERTIFICATE_PINNER) {
+            certificatePinnerBuilder.add("api.apispreadsheets.com", backupPin)
         }
         
         val clientBuilder = OkHttpClient.Builder()

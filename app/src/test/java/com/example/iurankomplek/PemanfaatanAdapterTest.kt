@@ -1,80 +1,101 @@
 package com.example.iurankomplek
 
+import android.content.Context
+import android.widget.FrameLayout
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.PemanfaatanAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
+/**
+ * Tests for the pemanfaatan (financial usage) adapter using public API surface:
+ * item count, empty default construction, and actual view binding.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class PemanfaatanAdapterTest {
 
+    private lateinit var context: Context
+    private lateinit var scope: CoroutineScope
     private lateinit var adapter: PemanfaatanAdapter
-    private lateinit var testData: MutableList<DataItem>
 
     @Before
     fun setup() {
-        testData = mutableListOf()
-        adapter = PemanfaatanAdapter(testData)
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        context = RuntimeEnvironment.getApplication()
+        scope = CoroutineScope(Dispatchers.Unconfined)
+        adapter = PemanfaatanAdapter(scope)
+    }
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+        Dispatchers.resetMain()
     }
 
     @Test
     fun `setPemanfaatan should update adapter data correctly`() {
         val newData = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50),
-            createTestDataItem("Utilities", "Electricity bill", 200, 75)
+            dataItem("Maintenance", "Repair work", 100, 50),
+            dataItem("Utilities", "Electricity bill", 200, 75)
         )
 
         adapter.setPemanfaatan(newData)
 
-        assertEquals(newData.size, adapter.itemCount)
-        assertEquals("Maintenance", adapter.pemanfaatan[0].pemanfaatan_iuran)
-        assertEquals("Utilities", adapter.pemanfaatan[1].pemanfaatan_iuran)
+        assertEquals(2, adapter.itemCount)
+        val holder = adapter.onCreateViewHolder(FrameLayout(context), 0)
+        adapter.onBindViewHolder(holder, 0)
+        assertEquals("-Maintenance:", holder.binding.itemPemanfaatan.text)
+        assertEquals("Rp.50", holder.binding.itemDanaPemanfaatan.text)
     }
 
     @Test
     fun `itemCount should return correct count`() {
         assertEquals(0, adapter.itemCount)
 
-        val newData = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
-        adapter.setPemanfaatan(newData)
+        adapter.setPemanfaatan(listOf(dataItem("Maintenance", "Repair work", 100, 50)))
 
         assertEquals(1, adapter.itemCount)
     }
 
     @Test
     fun `adapter should initialize with empty list using default constructor`() {
-        val emptyAdapter = PemanfaatanAdapter()
-        
+        val emptyAdapter = PemanfaatanAdapter(scope)
+
         assertEquals(0, emptyAdapter.itemCount)
     }
 
     @Test
     fun `PemanfaatanDiffCallback should identify same items correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
-        val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50) // Same pemanfaatan_iuran
-        )
+        val oldList = listOf(dataItem("Maintenance", "Repair work", 100, 50))
+        val newList = listOf(dataItem("Maintenance", "Repair work", 100, 50))
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
 
+        assertEquals(1, diffCallback.getOldListSize())
+        assertEquals(1, diffCallback.getNewListSize())
         assertTrue(diffCallback.areItemsTheSame(0, 0))
         assertTrue(diffCallback.areContentsTheSame(0, 0))
     }
 
     @Test
     fun `PemanfaatanDiffCallback should identify different items correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
-        val newList = listOf(
-            createTestDataItem("Utilities", "Electricity bill", 200, 75) // Different pemanfaatan_iuran
-        )
+        val oldList = listOf(dataItem("Maintenance", "Repair work", 100, 50))
+        val newList = listOf(dataItem("Utilities", "Electricity bill", 200, 75))
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
 
@@ -83,53 +104,31 @@ class PemanfaatanAdapterTest {
 
     @Test
     fun `PemanfaatanDiffCallback should identify different contents correctly`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
-        val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work updated", 150, 60) // Same pemanfaatan_iuran but different other fields
-        )
+        val oldList = listOf(dataItem("Maintenance", "Repair work", 100, 50))
+        val newList = listOf(dataItem("Maintenance", "Repair work updated", 150, 60))
 
         val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
 
-        assertTrue(diffCallback.areItemsTheSame(0, 0)) // Same pemanfaatan_iuran
-        assertFalse(diffCallback.areContentsTheSame(0, 0)) // Different overall content
+        assertTrue(diffCallback.areItemsTheSame(0, 0))
+        assertFalse(diffCallback.areContentsTheSame(0, 0))
     }
 
-    @Test
-    fun `PemanfaatanDiffCallback should return correct list sizes`() {
-        val oldList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50),
-            createTestDataItem("Utilities", "Electricity bill", 200, 75)
-        )
-        val newList = listOf(
-            createTestDataItem("Maintenance", "Repair work", 100, 50)
-        )
-
-        val diffCallback = PemanfaatanAdapter.PemanfaatanDiffCallback(oldList, newList)
-
-        assertEquals(2, diffCallback.getOldListSize())
-        assertEquals(1, diffCallback.getNewListSize())
-    }
-
-    private fun createTestDataItem(
+    private fun dataItem(
         pemanfaatan: String,
         description: String,
         totalIuranRekap: Int,
         pengeluaran: Int
-    ): DataItem {
-        return DataItem(
-            first_name = "Test",
-            last_name = "User",
-            email = "test@example.com",
-            alamat = "Test Address",
-            iuran_perwarga = 100,
-            total_iuran_rekap = totalIuranRekap,
-            jumlah_iuran_bulanan = 200,
-            total_iuran_individu = 150,
-            pengeluaran_iuran_warga = pengeluaran,
-            pemanfaatan_iuran = pemanfaatan,
-            avatar = "https://example.com/avatar.jpg"
-        )
-    }
+    ): DataItem = DataItem(
+        first_name = "",
+        last_name = "",
+        email = "user$pengeluaran@example.com",
+        alamat = "Jl. Test",
+        iuran_perwarga = totalIuranRekap,
+        total_iuran_rekap = totalIuranRekap,
+        jumlah_iuran_bulanan = totalIuranRekap,
+        total_iuran_individu = totalIuranRekap,
+        pengeluaran_iuran_warga = pengeluaran,
+        pemanfaatan_iuran = "$pemanfaatan: $description",
+        avatar = ""
+    )
 }

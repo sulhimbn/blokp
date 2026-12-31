@@ -3,6 +3,7 @@ package com.example.iurankomplek.payment
 import android.util.Log
 import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.utils.Constants
+import com.example.iurankomplek.utils.WebhookPayloadParser
 import com.example.iurankomplek.utils.WebhookSecurityUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -65,30 +66,19 @@ class WebhookReceiver(
     }
 
     /**
-     * Handle webhook event without security verification.
-     * WARNING: This method is insecure and should only be used for testing.
-     * Use handleWebhookEventWithHeaders for production.
-     * 
-     * @deprecated Use handleWebhookEventWithHeaders for production
-     */
-    @Deprecated(
-        message = "Insecure method - use handleWebhookEventWithHeaders for production",
-        ReplaceWith("handleWebhookEventWithHeaders(payload, signature, timestamp)")
-    )
-    fun handleWebhookEvent(payload: String) {
-        Log.w(TAG, "Using insecure handleWebhookEvent - consider migrating to handleWebhookEventWithHeaders")
-        processWebhookEvent(payload)
-    }
-
-    /**
-     * Internal method to process webhook event after verification.
+     * Internal method to process a webhook event after verification.
+     * Payloads that are malformed, missing identifiers, or use an unknown event
+     * type are dropped rather than guessed at.
      */
     private fun processWebhookEvent(payload: String) {
+        val event = parseWebhookPayload(payload)
+        if (event == null) {
+            Log.w(TAG, "Rejected malformed or unsupported webhook payload")
+            return
+        }
+
         scope.launch {
             try {
-                // Parse the webhook payload (simplified for this example)
-                val event = parseWebhookPayload(payload)
-
                 when (event.eventType) {
                     "payment.success" -> {
                         updateTransactionStatus(event.transactionId, PaymentStatus.COMPLETED)
@@ -127,35 +117,8 @@ class WebhookReceiver(
         }
     }
 
-    private fun parseWebhookPayload(payload: String): WebhookEvent {
-        // This is a simplified parser - in a real implementation, you'd use proper JSON parsing
-        // For this demo, we'll just create a basic event based on the payload
-        return WebhookEvent(
-            eventType = extractEventType(payload),
-            transactionId = extractTransactionId(payload)
-        )
+    private fun parseWebhookPayload(payload: String): com.example.iurankomplek.utils.WebhookPayload? {
+        return WebhookPayloadParser.parse(payload)
     }
 
-    private fun extractEventType(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return if (payload.contains("success")) {
-            "payment.success"
-        } else if (payload.contains("failed")) {
-            "payment.failed"
-        } else if (payload.contains("refunded")) {
-            "payment.refunded"
-        } else {
-            "unknown"
-        }
-    }
-
-    private fun extractTransactionId(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return "transaction_id_from_payload" // This would be extracted from the actual payload
-    }
 }
-
-data class WebhookEvent(
-    val eventType: String,
-    val transactionId: String
-)

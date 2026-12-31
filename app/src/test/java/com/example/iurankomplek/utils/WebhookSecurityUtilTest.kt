@@ -178,4 +178,69 @@ class WebhookSecurityUtilTest {
         
         assertTrue(result is WebhookSecurityUtil.VerificationResult.Success)
     }
+
+    @Test
+    fun verifyWebhookWithBlankSecret_failsClosedBeforeSignatureCheck() {
+        val result = WebhookSecurityUtil.verifyWebhookWithSecret(
+            payload = "{}",
+            signature = "sha256=invalid",
+            timestamp = (System.currentTimeMillis() / 1000).toString(),
+            secret = ""
+        )
+
+        assertTrue(result is WebhookSecurityUtil.VerificationResult.Error)
+        assertEquals(
+            "Webhook secret not configured",
+            (result as WebhookSecurityUtil.VerificationResult.Error).reason
+        )
+    }
+
+    @Test
+    fun verifyWebhookWithNullSecret_failsClosed() {
+        val result = WebhookSecurityUtil.verifyWebhookWithSecret(
+            payload = "{}",
+            signature = null,
+            timestamp = (System.currentTimeMillis() / 1000).toString(),
+            secret = null
+        )
+
+        assertTrue(result is WebhookSecurityUtil.VerificationResult.Error)
+        assertEquals(
+            "Webhook secret not configured",
+            (result as WebhookSecurityUtil.VerificationResult.Error).reason
+        )
+    }
+
+    @Test
+    fun verifyWebhookWithKnownSecret_acceptsValidSignature() {
+        val payload = """{"event":"payment.success","transactionId":"txn_secret_test"}"""
+        val timestamp = (System.currentTimeMillis() / 1000).toString()
+        val signature = "sha256=" + WebhookSecurityUtil.computeHmacSha256("$timestamp.$payload", "unit-test-secret")
+
+        val result = WebhookSecurityUtil.verifyWebhookWithSecret(
+            payload = payload,
+            signature = signature,
+            timestamp = timestamp,
+            secret = "unit-test-secret"
+        )
+
+        assertTrue(result is WebhookSecurityUtil.VerificationResult.Success)
+    }
+
+    @Test
+    fun verifyWebhookWithWrongSecret_rejectsValidSignature() {
+        val payload = """{"event":"payment.success","transactionId":"txn_secret_test"}"""
+        val timestamp = (System.currentTimeMillis() / 1000).toString()
+        val signature = "sha256=" + WebhookSecurityUtil.computeHmacSha256("$timestamp.$payload", "unit-test-secret")
+
+        val result = WebhookSecurityUtil.verifyWebhookWithSecret(
+            payload = payload,
+            signature = signature,
+            timestamp = timestamp,
+            secret = "wrong-secret"
+        )
+
+        assertTrue(result is WebhookSecurityUtil.VerificationResult.Error)
+        assertEquals("Invalid signature", (result as WebhookSecurityUtil.VerificationResult.Error).reason)
+    }
 }

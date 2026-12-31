@@ -2,11 +2,16 @@ package com.example.iurankomplek.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.iurankomplek.data.repository.PemanfaatanRepository
+import com.example.iurankomplek.data.repository.TransactionRepository
+import com.example.iurankomplek.event.AppEvent
 import com.example.iurankomplek.event.EventBus
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.PemanfaatanResponse
+import com.example.iurankomplek.payment.PaymentStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -19,6 +24,30 @@ import org.mockito.Mockito
 import org.mockito.junit.MockitoJUnitRunner
 import java.io.IOException
 
+private class FakeFinancialPemanfaatanRepository : PemanfaatanRepository {
+    var result: Result<PemanfaatanResponse> = Result.success(PemanfaatanResponse(emptyList()))
+    var callCount = 0
+
+    override suspend fun getPemanfaatan(): Result<PemanfaatanResponse> {
+        callCount++
+        return result
+    }
+}
+
+private class FakeTransactionRepository : TransactionRepository {
+    override suspend fun initiatePaymentViaApi(amount: String, description: String, customerId: String, paymentMethod: String) =
+        Result.failure<kotlin.Nothing>(UnsupportedOperationException("not used"))
+    override suspend fun processPayment(request: com.example.iurankomplek.payment.PaymentRequest) =
+        Result.failure<kotlin.Nothing>(UnsupportedOperationException("not used"))
+    override suspend fun getTransactionById(id: String): com.example.iurankomplek.transaction.Transaction? = null
+    override fun getTransactionsByUserId(userId: String): kotlinx.coroutines.flow.Flow<List<com.example.iurankomplek.transaction.Transaction>> = kotlinx.coroutines.flow.emptyFlow()
+    override fun getTransactionsByStatus(status: com.example.iurankomplek.payment.PaymentStatus): kotlinx.coroutines.flow.Flow<List<com.example.iurankomplek.transaction.Transaction>> = kotlinx.coroutines.flow.emptyFlow()
+    override suspend fun updateTransaction(transaction: com.example.iurankomplek.transaction.Transaction) = Unit
+    override suspend fun refundPayment(transactionId: String, reason: String?): Result<com.example.iurankomplek.payment.RefundResponse> =
+        Result.failure<kotlin.Nothing>(UnsupportedOperationException("not used"))
+    override suspend fun deleteTransaction(transaction: com.example.iurankomplek.transaction.Transaction) = Unit
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(MockitoJUnitRunner::class)
 class FinancialViewModelTest {
@@ -26,11 +55,10 @@ class FinancialViewModelTest {
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
-    @Mock
-    private lateinit var pemanfaatanRepository: PemanfaatanRepository
+    private lateinit var pemanfaatanRepository: FakeFinancialPemanfaatanRepository
 
-    @Mock
-    private lateinit var eventBus: EventBus
+    private val eventBus: EventBus = EventBus()
+    private val transactionRepository: FakeTransactionRepository = FakeTransactionRepository()
 
     private lateinit var viewModel: FinancialViewModel
 
@@ -39,7 +67,8 @@ class FinancialViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus)
+        pemanfaatanRepository = FakeFinancialPemanfaatanRepository()
+        viewModel = FinancialViewModel(pemanfaatanRepository, eventBus, transactionRepository)
     }
 
     @After
@@ -64,12 +93,9 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
+        val mockResponse = PemanfaatanResponse(data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        pemanfaatanRepository.result = Result.success(mockResponse)
 
         viewModel.loadFinancialData()
 
@@ -94,12 +120,9 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
+        val mockResponse = PemanfaatanResponse(data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        pemanfaatanRepository.result = Result.success(mockResponse)
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -119,7 +142,7 @@ class FinancialViewModelTest {
     @Test
     fun `loadFinancialData should emit Error state when repository returns error`() = runTest {
         val errorMessage = "Network error occurred"
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.failure(IOException(errorMessage)))
+        pemanfaatanRepository.result = Result.failure(IOException(errorMessage))
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -146,27 +169,21 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = mockData
+        val mockResponse = PemanfaatanResponse(data = mockData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        pemanfaatanRepository.result = Result.success(mockResponse)
 
         viewModel.loadFinancialData()
         viewModel.loadFinancialData()
 
-        Mockito.verify(pemanfaatanRepository).getPemanfaatan()
+        assertEquals(1, pemanfaatanRepository.callCount)
     }
 
     @Test
     fun `loadFinancialData should handle empty data correctly`() = runTest {
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "No financial data found",
-            data = emptyList()
+        val mockResponse = PemanfaatanResponse(data = emptyList()
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        pemanfaatanRepository.result = Result.success(mockResponse)
 
         viewModel.loadFinancialData()
         advanceUntilIdle()
@@ -199,12 +216,9 @@ class FinancialViewModelTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
-            data = invalidData
+        val mockResponse = PemanfaatanResponse(data = invalidData
         )
-        Mockito.`when`(pemanfaatanRepository.getPemanfaatan()).thenReturn(Result.success(mockResponse))
+        pemanfaatanRepository.result = Result.success(mockResponse)
 
         viewModel.loadFinancialData()
         advanceUntilIdle()

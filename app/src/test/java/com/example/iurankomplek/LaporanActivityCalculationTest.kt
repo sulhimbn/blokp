@@ -13,9 +13,9 @@ class LaporanActivityCalculationTest {
     fun testTotalIuranIndividuCalculation_accumulatesCorrectly() {
         // Test data with multiple items to verify accumulation
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 75, pengeluaran_iuran_warga = 30),
-            DataItem(iuran_perwarga = 300, total_iuran_individu = 100, pengeluaran_iuran_warga = 45)
+            dataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25),
+            dataItem(iuran_perwarga = 200, total_iuran_individu = 75, pengeluaran_iuran_warga = 30),
+            dataItem(iuran_perwarga = 300, total_iuran_individu = 100, pengeluaran_iuran_warga = 45)
         )
 
         // Simulate the calculation logic from LaporanActivity
@@ -42,7 +42,7 @@ class LaporanActivityCalculationTest {
     fun testTotalIuranIndividuCalculation_singleItem() {
         // Test with single item to ensure it doesn't just take last item but properly accumulates
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25)
+            dataItem(iuran_perwarga = 100, total_iuran_individu = 50, pengeluaran_iuran_warga = 25)
         )
 
         var totalIuranBulanan = 0
@@ -86,9 +86,9 @@ class LaporanActivityCalculationTest {
         // This test verifies that each item's total_iuran_individu is multiplied by 3
         // and then accumulated to the running total (not just assigned)
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10),
-            DataItem(iuran_perwarga = 300, total_iuran_individu = 30, pengeluaran_iuran_warga = 15)
+            dataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
+            dataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10),
+            dataItem(iuran_perwarga = 300, total_iuran_individu = 30, pengeluaran_iuran_warga = 15)
         )
 
         var totalIuranBulanan = 0
@@ -117,8 +117,8 @@ class LaporanActivityCalculationTest {
         // Test to verify the bug fix in payment integration where payments were incorrectly
         // added to iuran totals, inflating the financial calculations
         val testItems = listOf(
-            DataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
-            DataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10)
+            dataItem(iuran_perwarga = 100, total_iuran_individu = 10, pengeluaran_iuran_warga = 5),
+            dataItem(iuran_perwarga = 200, total_iuran_individu = 20, pengeluaran_iuran_warga = 10)
         )
 
         // Calculate the base financial values without payment integration
@@ -155,4 +155,30 @@ class LaporanActivityCalculationTest {
         assertNotEquals(buggyTotalIuranBulanan, expectedTotalIuranBulanan) // Should NOT have payment added
         assertNotEquals(buggyRekapIuran, expectedRekapIuran) // Should NOT have payment affecting rekap
     }
+
+    private fun dataItem(
+        iuran_perwarga: Int = 0,
+        total_iuran_individu: Int = 0,
+        pengeluaran_iuran_warga: Int = 0,
+        first_name: String = "",
+        last_name: String = "",
+        email: String = "",
+        alamat: String = "",
+        avatar: String = "",
+        total_iuran_rekap: Int = 0,
+        jumlah_iuran_bulanan: Int = 0,
+        pemanfaatan_iuran: String = ""
+    ): DataItem = DataItem(
+        first_name = first_name,
+        last_name = last_name,
+        email = email,
+        alamat = alamat,
+        iuran_perwarga = iuran_perwarga,
+        total_iuran_rekap = total_iuran_rekap,
+        jumlah_iuran_bulanan = jumlah_iuran_bulanan,
+        total_iuran_individu = total_iuran_individu,
+        pengeluaran_iuran_warga = pengeluaran_iuran_warga,
+        pemanfaatan_iuran = pemanfaatan_iuran,
+        avatar = avatar
+    )
 }

@@ -1,34 +1,32 @@
 package com.example.iurankomplek.utils
 
-import android.util.Log
 import com.example.iurankomplek.BuildConfig
+import android.util.Log
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.math.abs
 
 /**
  * WebhookSecurityUtil provides security utilities for webhook verification.
- * 
- * This includes:
- * - HMAC-SHA256 signature verification
- * - Timestamp validation to prevent replay attacks
- * 
- * IMPORTANT: In production, the webhook secret should be loaded from secure storage
- * (e.g., BuildConfig, encrypted preferences, or a secrets management service).
+ *
+ * Security properties:
+ * - The HMAC key comes only from BuildConfig.WEBHOOK_SECRET (injected by CI/CD).
+ *   When it is blank, verification fails closed; no fallback secret exists.
+ * - Signatures are checked in constant time and the timestamp must be within the
+ *   allowed tolerance window to limit replay attacks.
+ * - [generateTestSignature] exists for local/integration tests only and throws when
+ *   no secret is configured.
  */
 object WebhookSecurityUtil {
     private val TAG = Constants.Tags.WEBHOOK_RECEIVER
-    
-    // Get webhook secret: prefer BuildConfig (CI/CD set) over Constants (placeholder)
-    private val webhookSecret: String
-        get() = if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) {
-            BuildConfig.WEBHOOK_SECRET
-        } else {
-            Log.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
-            Constants.Security.WEBHOOK_SECRET_KEY
-        }
-    
+
+    // Get webhook secret from BuildConfig (CI/CD set). There is intentionally no
+    // placeholder fallback: an unconfigured webhook must be rejected, not accepted.
+    private val webhookSecret: String?
+        get() = BuildConfig.WEBHOOK_SECRET.takeIf { it.isNotBlank() }
+
     /**
      * Result of webhook verification
      */
@@ -38,20 +36,30 @@ object WebhookSecurityUtil {
     }
 
     /**
-     * Verifies a webhook request by validating:
-     * 1. HMAC-SHA256 signature
-     * 2. Timestamp for replay attack prevention
-     * 
-     * @param payload The raw webhook payload body
-     * @param signature The signature from X-Webhook-Signature header
-     * @param timestamp The timestamp from X-Webhook-Timestamp header (Unix timestamp in seconds)
-     * @return VerificationResult indicating success or the specific error
+     * Verifies a webhook request using the configured application secret.
      */
     fun verifyWebhook(
         payload: String,
         signature: String?,
         timestamp: String?
+    ): VerificationResult =
+        verifyWebhookWithSecret(payload, signature, timestamp, webhookSecret)
+
+    /**
+     * Verifies a webhook request using an explicit secret (used by unit tests to
+     * exercise the fail-closed path without changing build configuration).
+     */
+    internal fun verifyWebhookWithSecret(
+        payload: String,
+        signature: String?,
+        timestamp: String?,
+        secret: String?
     ): VerificationResult {
+        if (secret.isNullOrBlank()) {
+            Log.w(TAG, "Webhook verification rejected: webhook secret not configured")
+            return VerificationResult.Error("Webhook secret not configured")
+        }
+
         // Step 1: Validate signature presence
         if (signature.isNullOrBlank()) {
             Log.w(TAG, "Webhook verification failed: Missing signature header")
@@ -72,7 +80,7 @@ object WebhookSecurityUtil {
         }
 
         // Step 4: Verify HMAC signature
-        val signatureResult = verifySignature(payload, timestamp, signature)
+        val signatureResult = verifySignature(payload, timestamp, signature, secret)
         if (signatureResult is VerificationResult.Error) {
             Log.w(TAG, "Webhook verification failed: ${signatureResult.reason}")
             return signatureResult
@@ -109,20 +117,21 @@ object WebhookSecurityUtil {
 
     /**
      * Verifies the HMAC-SHA256 signature of the payload.
-     * 
+     *
      * Signature format expected: sha256=<hex-encoded-hmac>
      * The signature is computed over: timestamp.payload
      */
     private fun verifySignature(
         payload: String,
         timestamp: String,
-        providedSignature: String
+        providedSignature: String,
+        secret: String
     ): VerificationResult {
         return try {
             // Expected signature format: sha256=<signature>
             val signaturePrefix = "sha256="
             val expectedPrefix = providedSignature.lowercase().startsWith(signaturePrefix)
-            
+
             val providedHash = if (expectedPrefix) {
                 providedSignature.substring(signaturePrefix.length)
             } else {
@@ -131,7 +140,7 @@ object WebhookSecurityUtil {
 
             // Compute expected signature: HMAC-SHA256(timestamp.payload, secret)
             val signedContent = "$timestamp.$payload"
-            val computedHash = computeHmacSha256(signedContent, webhookSecret)
+            val computedHash = computeHmacSha256(signedContent, secret)
 
             // Constant-time comparison to prevent timing attacks
             if (constantTimeEquals(providedHash, computedHash)) {
@@ -148,12 +157,12 @@ object WebhookSecurityUtil {
 
     /**
      * Computes HMAC-SHA256 signature for the given data and secret.
-     * 
-     * @param data The data to sign
-     * @param secret The secret key
+     *
+     * @param data The signed content
+     * @param secret The shared secret key
      * @return Lowercase hex-encoded HMAC-SHA256 hash
      */
-    private fun computeHmacSha256(data: String, secret: String): String {
+    internal fun computeHmacSha256(data: String, secret: String): String {
         val mac = Mac.getInstance("HmacSHA256")
         val secretKeySpec = SecretKeySpec(
             secret.toByteArray(StandardCharsets.UTF_8),
@@ -165,34 +174,34 @@ object WebhookSecurityUtil {
     }
 
     /**
-     * Constant-time string comparison to prevent timing attacks.
-     * 
-     * @param a First string
-     * @param b Second string
-     * @return true if strings are equal, false otherwise
+     * Constant-time string comparison.
+     *
+     * Both inputs are SHA-256 digested first so the comparison length is fixed and
+     * the common length-mismatch early return is not observable.
      */
     private fun constantTimeEquals(a: String, b: String): Boolean {
-        if (a.length != b.length) {
-            return false
-        }
-        
+        val digest = MessageDigest.getInstance("SHA-256")
+        val aHash = digest.digest(a.toByteArray(StandardCharsets.UTF_8))
+        val bHash = digest.digest(b.toByteArray(StandardCharsets.UTF_8))
         var result = 0
-        for (i in a.indices) {
-            result = result or (a[i].code xor b[i].code)
+        for (i in aHash.indices) {
+            result = result or (aHash[i].toInt() xor bHash[i].toInt())
         }
         return result == 0
     }
 
     /**
      * Generates a test signature for a given payload (for testing purposes only).
-     * 
-     * @param payload The payload to sign
-     * @param timestamp The timestamp to use
+     *
+     * @param payload The raw webhook payload body
+     * @param timestamp The Unix timestamp in seconds
      * @return The generated signature
      */
     fun generateTestSignature(payload: String, timestamp: String): String {
+        val secret = webhookSecret
+            ?: throw IllegalStateException("Webhook secret not configured; cannot generate test signature")
         val signedContent = "$timestamp.$payload"
-        val hash = computeHmacSha256(signedContent, webhookSecret)
+        val hash = computeHmacSha256(signedContent, secret)
         return "sha256=$hash"
     }
 }

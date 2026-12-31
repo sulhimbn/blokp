@@ -1,7 +1,9 @@
 package com.example.iurankomplek.event
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,7 +208,15 @@ class EventBusTest {
         // When: Accessing the events flow
         val flow = eventBus.events
 
-        // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
+        // Then: It's a SharedFlow with no replay; a new collector sees only new events
+        val collected = mutableListOf<AppEvent>()
+        val job = launch { flow.collect { collected.add(it) } }
+        runCurrent()
+        eventBus.publish(AppEvent.CacheCleared)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(1, collected.size)
+        assertTrue("New collector should receive the new event", collected.single() is AppEvent.CacheCleared)
     }
 }

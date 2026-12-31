@@ -21,20 +21,24 @@ object Constants {
         // Expiration: 2028-12-31
         const val CERTIFICATE_PINNER = "sha256/PIdO5FV9mQyEclv5rMC4oGNTya7Q9S5/Sn1KTWpQov0="
         
-        // Backup certificate pin for certificate rotation
-        // TEMPORARY: Using primary pin as fallback until real backup pin is obtained from certificate provider
-        // For production: Obtain backup pin from your certificate provider (e.g., Let's Encrypt, DigiCert)
+        // Backup certificate pin for certificate rotation.
+        // MUST be a distinct SPKI pin from CERTIFICATE_PINNER, supplied by the
+        // certificate/CA provider. Blank means no backup pin is configured.
         // To generate: openssl s_client -servername api.apispreadsheets.com -connect api.apispreadsheets.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
-        const val BACKUP_CERTIFICATE_PINNER = "sha256/PIdO5FV9mQyEclv5rMC4oGNTya7Q9S5/Sn1KTWpQov0="
+        const val BACKUP_CERTIFICATE_PINNER = ""
         
-        // Array of all certificate pins for redundancy
-        // NOTE: Backup pin is currently same as primary - this needs to be updated in production
-        val ALL_CERTIFICATE_PINS = arrayOf(CERTIFICATE_PINNER)
+        // Array of all certificate pins for redundancy.
+        // The backup pin must be distinct and provider-supplied; see BACKUP_CERTIFICATE_PINNER.
+        val ALL_CERTIFICATE_PINS =
+            if (BACKUP_CERTIFICATE_PINNER.isBlank() || BACKUP_CERTIFICATE_PINNER == CERTIFICATE_PINNER) {
+                arrayOf(CERTIFICATE_PINNER)
+            } else {
+                arrayOf(CERTIFICATE_PINNER, BACKUP_CERTIFICATE_PINNER)
+            }
 
         // Webhook Security Constants
-        // PRODUCTION: MUST set BuildConfig.WEBHOOK_SECRET via CI/CD secrets
-        // DEBUG: Falls back to this placeholder (should never be used in production)
-        const val WEBHOOK_SECRET_KEY = "whsec_placeholder_replace_in_production"
+        // PRODUCTION: set BuildConfig.WEBHOOK_SECRET via CI/CD secrets. When blank,
+        // webhook verification fails closed. There is intentionally no fallback secret.
         const val WEBHOOK_SIGNATURE_HEADER = "X-Webhook-Signature"
         const val WEBHOOK_TIMESTAMP_HEADER = "X-Webhook-Timestamp"
         const val WEBHOOK_TIMESTAMP_TOLERANCE_MS = 5 * 60 * 1000L // 5 minutes

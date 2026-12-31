@@ -1,30 +1,62 @@
 package com.example.iurankomplek.network
 
-import com.example.iurankomplek.data.api.models.PaymentResponse
-import com.example.iurankomplek.data.api.models.PaymentStatusResponse
-import com.example.iurankomplek.data.api.models.PaymentConfirmationResponse
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-import retrofit2.Call
-import kotlin.test.assertNotNull
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
+/**
+ * Verifies the payment endpoints are present, correctly typed, and reachable
+ * through Retrofit against a local mock server (no production traffic).
+ */
 class PaymentApiTest {
+
+    private lateinit var mockWebServer: MockWebServer
+    private lateinit var apiService: ApiService
+
+    @Before
+    fun setUp() {
+        mockWebServer = MockWebServer()
+        mockWebServer.start()
+        apiService = Retrofit.Builder()
+            .baseUrl(mockWebServer.url("/"))
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ApiService::class.java)
+    }
+
+    @After
+    fun tearDown() {
+        mockWebServer.shutdown()
+    }
+
     @Test
     fun `api service should have payment endpoints`() {
-        val apiService = ApiConfig.getApiService()
-        
-        // Test that the payment endpoints exist and return the correct types
-        val initiatePaymentCall: Call<PaymentResponse> = apiService.initiatePayment(
-            amount = "10000",
-            description = "Test payment",
-            customerId = "test_user",
-            paymentMethod = "CREDIT_CARD"
-        )
-        assertNotNull(initiatePaymentCall)
-        
-        val getPaymentStatusCall: Call<PaymentStatusResponse> = apiService.getPaymentStatus("test_id")
-        assertNotNull(getPaymentStatusCall)
-        
-        val confirmPaymentCall: Call<PaymentConfirmationResponse> = apiService.confirmPayment("test_id")
-        assertNotNull(confirmPaymentCall)
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+
+        val initiatePayment = runBlocking {
+            apiService.initiatePayment(
+                amount = "10000",
+                description = "Test payment",
+                customerId = "test_user",
+                paymentMethod = "CREDIT_CARD"
+            )
+        }
+        assertNotNull(initiatePayment)
+        assertTrue(initiatePayment.isSuccessful)
+
+        val getPaymentStatus = runBlocking { apiService.getPaymentStatus("test_id") }
+        assertNotNull(getPaymentStatus)
+        assertTrue(getPaymentStatus.isSuccessful)
+
+        val confirmPayment = runBlocking { apiService.confirmPayment("test_id") }
+        assertNotNull(confirmPayment)
+        assertTrue(confirmPayment.isSuccessful)
     }
 }

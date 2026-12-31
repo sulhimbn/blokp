@@ -21,23 +21,33 @@ android {
         // API Configuration - default spreadsheet ID
         buildConfigField "String", "API_SPREADSHEET_ID", "\"QjX6hB1ST2IDKaxB\""
         
-        // Webhook secret - MUST be set via CI/CD secrets for production
-        // In debug builds, uses placeholder value from Constants.kt if not configured
+        // Webhook secret. Release builds must be supplied via CI/CD (e.g. -P WEBHOOK_SECRET=...).
+        // When absent, webhook verification fails closed. Debug builds use a non-production
+        // value so local instrumentation tests can exercise the HMAC flow.
         buildConfigField "String", "WEBHOOK_SECRET", "\"\""
     }
     buildTypes {
         debug {
             testCoverageEnabled true
+            // Debug-only value; never valid for production webhook verification.
+            buildConfigField "String", "WEBHOOK_SECRET", "\"debug-only-not-a-production-secret\""
         }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Inject the real secret with -P WEBHOOK_SECRET=... in CI. Empty = fail closed.
+            buildConfigField "String", "WEBHOOK_SECRET", "\"${project.findProperty('WEBHOOK_SECRET') ?: ""}\""
         }
     }
     buildFeatures {
         viewBinding true
         buildConfig true
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
