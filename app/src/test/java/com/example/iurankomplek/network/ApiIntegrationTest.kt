@@ -52,8 +52,6 @@ class ApiIntegrationTest {
             )
         )
         val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
             data = mockUsers
         )
         
@@ -104,8 +102,6 @@ class ApiIntegrationTest {
     fun `getUsers should handle empty response`() {
         // Given
         val mockResponse = UserResponse(
-            success = true,
-            message = "No users found",
             data = emptyList()
         )
         
@@ -149,8 +145,6 @@ class ApiIntegrationTest {
             )
         )
         val mockResponse = PemanfaatanResponse(
-            success = true,
-            message = "Financial data fetched successfully",
             data = mockFinancialData
         )
         
