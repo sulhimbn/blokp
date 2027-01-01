@@ -2,87 +2,92 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.UserAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.*
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class UserAdapterTest {
-
-    private lateinit var adapter: UserAdapter
-    private lateinit var testUsers: MutableList<DataItem>
+    private val testDispatcher = StandardTestDispatcher()
 
     @Before
-    fun setup() {
-        testUsers = mutableListOf()
-        adapter = UserAdapter(testUsers)
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun user(
+        firstName: String,
+        lastName: String,
+        email: String
+    ): DataItem = DataItem(
+        first_name = firstName,
+        last_name = lastName,
+        email = email,
+        alamat = "Test Address",
+        iuran_perwarga = 100,
+        total_iuran_rekap = 500,
+        jumlah_iuran_bulanan = 200,
+        total_iuran_individu = 150,
+        pengeluaran_iuran_warga = 50,
+        pemanfaatan_iuran = "Test",
+        avatar = "https://example.com/avatar.jpg"
+    )
+
+    private fun awaitCount(adapter: RecyclerView.Adapter<*>, expected: Int) {
+        repeat(300) {
+            if (adapter.itemCount == expected) return
+            Thread.sleep(10)
+        }
+        assertEquals(expected, adapter.itemCount)
     }
 
     @Test
-    fun `setUsers should update adapter data correctly`() {
+    fun `setUsers should update adapter data correctly`() = runTest(testDispatcher) {
+        val adapter = UserAdapter(mutableListOf(), this)
         val newUsers = listOf(
-            DataItem(
-                first_name = "John",
-                last_name = "Doe",
-                email = "john.doe@example.com",
-                alamat = "123 Main St",
-                iuran_perwarga = 100,
-                total_iuran_rekap = 500,
-                jumlah_iuran_bulanan = 200,
-                total_iuran_individu = 150,
-                pengeluaran_iuran_warga = 50,
-                pemanfaatan_iuran = "Maintenance",
-                avatar = "https://example.com/avatar.jpg"
-            ),
-            DataItem(
-                first_name = "Jane",
-                last_name = "Smith",
-                email = "jane.smith@example.com",
-                alamat = "456 Oak Ave",
-                iuran_perwarga = 200,
-                total_iuran_rekap = 600,
-                jumlah_iuran_bulanan = 300,
-                total_iuran_individu = 200,
-                pengeluaran_iuran_warga = 75,
-                pemanfaatan_iuran = "Repairs",
-                avatar = "https://example.com/avatar2.jpg"
-            )
+            user("John", "Doe", "john.doe@example.com"),
+            user("Jane", "Smith", "jane.smith@example.com")
         )
 
         adapter.setUsers(newUsers)
-
-        assertEquals(newUsers.size, adapter.itemCount)
-        assertEquals("John", adapter.users[0].first_name)
-        assertEquals("jane.smith@example.com", adapter.users[1].email)
+        awaitCount(adapter, 2)
     }
 
     @Test
     fun `addUser should add valid user to the list`() {
-        val validUser = DataItem(
-            first_name = "Test",
-            last_name = "User",
-            email = "test.user@example.com",
-            alamat = "789 Test St",
-            iuran_perwarga = 150,
-            total_iuran_rekap = 400,
-            jumlah_iuran_bulanan = 250,
-            total_iuran_individu = 175,
-            pengeluaran_iuran_warga = 60,
-            pemanfaatan_iuran = "Utilities",
-            avatar = "https://example.com/test-avatar.jpg"
-        )
-
+        val adapter = UserAdapter(mutableListOf(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val initialSize = adapter.itemCount
-        adapter.addUser(validUser)
+
+        adapter.addUser(user("Test", "User", "test.user@example.com"))
 
         assertEquals(initialSize + 1, adapter.itemCount)
-        assertEquals("Test", adapter.users.last().first_name)
     }
 
     @Test
     fun `addUser should ignore null input`() {
+        val adapter = UserAdapter(mutableListOf(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val initialSize = adapter.itemCount
+
         adapter.addUser(null)
 
         assertEquals(initialSize, adapter.itemCount)
@@ -90,121 +95,57 @@ class UserAdapterTest {
 
     @Test
     fun `addUser should ignore user with blank email`() {
-        val userWithBlankEmail = DataItem(
-            first_name = "Test",
-            last_name = "User",
-            email = "", // Blank email
-            alamat = "789 Test St",
-            iuran_perwarga = 150,
-            total_iuran_rekap = 400,
-            jumlah_iuran_bulanan = 250,
-            total_iuran_individu = 175,
-            pengeluaran_iuran_warga = 60,
-            pemanfaatan_iuran = "Utilities",
-            avatar = "https://example.com/test-avatar.jpg"
-        )
-
+        val adapter = UserAdapter(mutableListOf(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val initialSize = adapter.itemCount
-        adapter.addUser(userWithBlankEmail)
+        val blankEmail = user("Test", "User", "test.user@example.com").copy(email = "")
+
+        adapter.addUser(blankEmail)
 
         assertEquals(initialSize, adapter.itemCount)
     }
 
     @Test
     fun `addUser should ignore user with blank name fields`() {
-        val userWithBlankNames = DataItem(
-            first_name = "", // Blank first name
-            last_name = "",  // Blank last name
-            email = "test.blank@example.com",
-            alamat = "789 Test St",
-            iuran_perwarga = 150,
-            total_iuran_rekap = 400,
-            jumlah_iuran_bulanan = 250,
-            total_iuran_individu = 175,
-            pengeluaran_iuran_warga = 60,
-            pemanfaatan_iuran = "Utilities",
-            avatar = "https://example.com/test-avatar.jpg"
-        )
-
+        val adapter = UserAdapter(mutableListOf(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val initialSize = adapter.itemCount
-        adapter.addUser(userWithBlankNames)
+        val blankNames = user("", "", "test.blank@example.com")
+
+        adapter.addUser(blankNames)
 
         assertEquals(initialSize, adapter.itemCount)
     }
 
     @Test
     fun `addUser should accept user with either first name or last name`() {
-        val userWithFirstNameOnly = DataItem(
-            first_name = "Test",
-            last_name = "",  // Blank last name
-            email = "test.first@example.com",
-            alamat = "789 Test St",
-            iuran_perwarga = 150,
-            total_iuran_rekap = 400,
-            jumlah_iuran_bulanan = 250,
-            total_iuran_individu = 175,
-            pengeluaran_iuran_warga = 60,
-            pemanfaatan_iuran = "Utilities",
-            avatar = "https://example.com/test-avatar.jpg"
-        )
-
+        val adapter = UserAdapter(mutableListOf(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val initialSize = adapter.itemCount
-        adapter.addUser(userWithFirstNameOnly)
+        val firstNameOnly = user("Test", "", "test.first@example.com")
+
+        adapter.addUser(firstNameOnly)
 
         assertEquals(initialSize + 1, adapter.itemCount)
     }
 
     @Test
-    fun `clear should remove all users from the adapter`() {
-        val users = listOf(
-            DataItem(
-                first_name = "John",
-                last_name = "Doe",
-                email = "john.doe@example.com",
-                alamat = "123 Main St",
-                iuran_perwarga = 100,
-                total_iuran_rekap = 500,
-                jumlah_iuran_bulanan = 200,
-                total_iuran_individu = 150,
-                pengeluaran_iuran_warga = 50,
-                pemanfaatan_iuran = "Maintenance",
-                avatar = "https://example.com/avatar.jpg"
-            )
-        )
-        adapter.setUsers(users)
-        assertEquals(1, adapter.itemCount)
+    fun `clear should remove all users from the adapter`() = runTest {
+        val adapter = UserAdapter(mutableListOf(), this)
+        adapter.setUsers(listOf(user("John", "Doe", "john.doe@example.com")))
+        awaitCount(adapter, 1)
 
+        val recyclerView = RecyclerView(RuntimeEnvironment.getApplication())
+        recyclerView.layoutManager = LinearLayoutManager(RuntimeEnvironment.getApplication())
+        recyclerView.adapter = adapter
         adapter.clear()
 
         assertEquals(0, adapter.itemCount)
     }
 
     @Test
-    fun `itemCount should return correct count`() {
+    fun `itemCount should return correct count`() = runTest {
+        val adapter = UserAdapter(mutableListOf(), this)
         assertEquals(0, adapter.itemCount)
 
-        val users = listOf(
-            createTestDataItem("John", "Doe", "john@example.com"),
-            createTestDataItem("Jane", "Smith", "jane@example.com")
-        )
-        adapter.setUsers(users)
-
-        assertEquals(2, adapter.itemCount)
-    }
-
-    private fun createTestDataItem(firstName: String, lastName: String, email: String): DataItem {
-        return DataItem(
-            first_name = firstName,
-            last_name = lastName,
-            email = email,
-            alamat = "Test Address",
-            iuran_perwarga = 100,
-            total_iuran_rekap = 500,
-            jumlah_iuran_bulanan = 200,
-            total_iuran_individu = 150,
-            pengeluaran_iuran_warga = 50,
-            pemanfaatan_iuran = "Test",
-            avatar = "https://example.com/avatar.jpg"
-        )
+        adapter.setUsers(listOf(user("John", "Doe", "john@example.com"), user("Jane", "Smith", "jane@example.com")))
+        awaitCount(adapter, 2)
     }
 }

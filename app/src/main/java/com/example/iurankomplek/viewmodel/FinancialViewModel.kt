@@ -44,6 +44,8 @@ class FinancialViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository
 ) : ViewModel() {
 
+    private var financialJob: kotlinx.coroutines.Job? = null
+
     private val _financialState = MutableStateFlow<FinancialDataState>(FinancialDataState.Loading)
     val financialState: StateFlow<FinancialDataState> = _financialState
 
@@ -66,9 +68,9 @@ class FinancialViewModel @Inject constructor(
     }
 
     fun loadFinancialData() {
-        if (_financialState.value is FinancialDataState.Loading) return
+        if (financialJob?.isActive == true) return
 
-        viewModelScope.launch {
+        financialJob = viewModelScope.launch {
             _financialState.value = FinancialDataState.Loading
             pemanfaatanRepository.getPemanfaatan()
                 .onSuccess { response ->

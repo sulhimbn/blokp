@@ -9,6 +9,7 @@ import com.example.iurankomplek.data.api.models.WorkOrderResponse
 import com.example.iurankomplek.data.api.models.SingleWorkOrderResponse
 import com.example.iurankomplek.utils.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -23,6 +24,8 @@ class VendorViewModel @Inject constructor(
     val vendorState: StateFlow<UiState<VendorResponse>> = _vendorState
     
     private val _workOrderState = MutableStateFlow<UiState<WorkOrderResponse>>(UiState.Loading)
+    private var vendorsJob: Job? = null
+    private var workOrdersJob: Job? = null
     val workOrderState: StateFlow<UiState<WorkOrderResponse>> = _workOrderState
     
     private val _vendorDetailState = MutableStateFlow<UiState<SingleVendorResponse>>(UiState.Loading)
@@ -32,9 +35,9 @@ class VendorViewModel @Inject constructor(
     val workOrderDetailState: StateFlow<UiState<SingleWorkOrderResponse>> = _workOrderDetailState
     
     fun loadVendors() {
-        if (_vendorState.value is UiState.Loading) return // Prevent duplicate calls
+        if (vendorsJob?.isActive == true) return // Prevent duplicate calls
         
-        viewModelScope.launch {
+        vendorsJob = viewModelScope.launch {
             _vendorState.value = UiState.Loading
             vendorRepository.getVendors()
                 .onSuccess { response ->
@@ -47,9 +50,9 @@ class VendorViewModel @Inject constructor(
     }
     
     fun loadWorkOrders() {
-        if (_workOrderState.value is UiState.Loading) return // Prevent duplicate calls
+        if (workOrdersJob?.isActive == true) return // Prevent duplicate calls
         
-        viewModelScope.launch {
+        workOrdersJob = viewModelScope.launch {
             _workOrderState.value = UiState.Loading
             vendorRepository.getWorkOrders()
                 .onSuccess { response ->

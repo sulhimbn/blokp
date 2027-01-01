@@ -4,20 +4,13 @@ import okhttp3.CertificatePinner
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
-import okhttp3.logging.HttpLoggingInterceptor
-import com.example.iurankomplek.BuildConfig
 import com.example.iurankomplek.utils.Constants
 
 object SecurityConfig {
     
     fun getSecureOkHttpClient(): OkHttpClient {
         val certificatePinnerBuilder = CertificatePinner.Builder()
-            .add("api.apispreadsheets.com", Constants.Security.CERTIFICATE_PINNER)
-        
-        // Add backup certificate pin if it's not a placeholder
-        if (!Constants.Security.BACKUP_CERTIFICATE_PINNER.contains("PLACEHOLDER")) {
-            certificatePinnerBuilder.add("api.apispreadsheets.com", Constants.Security.BACKUP_CERTIFICATE_PINNER)
-        }
+        certificatePinnerBuilder.add("api.apispreadsheets.com", Constants.Security.CERTIFICATE_PINNER)
         
         val clientBuilder = OkHttpClient.Builder()
             .certificatePinner(certificatePinnerBuilder.build())
@@ -26,14 +19,8 @@ object SecurityConfig {
             .writeTimeout(Constants.Network.WRITE_TIMEOUT, TimeUnit.SECONDS)
             .addInterceptor(getSecurityInterceptor())
         
-        // Add logging interceptor only for debug builds
-        if (BuildConfig.DEBUG) {
-            val loggingInterceptor = HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            }
-            clientBuilder.addInterceptor(loggingInterceptor)
-        }
-        
+        // No request/response body logging: payment amounts and customer data
+        // must not be persisted in logs or Chucker-style local databases.
         return clientBuilder.build()
     }
     

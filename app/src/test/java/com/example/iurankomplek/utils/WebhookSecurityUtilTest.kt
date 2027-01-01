@@ -1,9 +1,41 @@
 package com.example.iurankomplek.utils
 
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 
 class WebhookSecurityUtilTest {
+
+    @Before
+    fun setUp() {
+        WebhookSecurityUtil.setWebhookSecretForTesting("test-webhook-secret-123")
+    }
+
+    @After
+    fun tearDown() {
+        WebhookSecurityUtil.setWebhookSecretForTesting(null)
+    }
+
+    @Test
+    fun verifyWebhook_withBlankConfiguredSecret_returnsError() {
+        WebhookSecurityUtil.setWebhookSecretForTesting(null)
+        val payload = "{\"event\":\"payment.success\"}"
+        val timestamp = (System.currentTimeMillis() / 1000).toString()
+        val signature = "dummy-signature"
+
+        val result = WebhookSecurityUtil.verifyWebhook(
+            payload = payload,
+            signature = signature,
+            timestamp = timestamp
+        )
+
+        assertTrue(result is WebhookSecurityUtil.VerificationResult.Error)
+        assertEquals(
+            "Webhook secret not configured",
+            (result as WebhookSecurityUtil.VerificationResult.Error).reason
+        )
+    }
 
     @Test
     fun verifyWebhook_withValidSignature_returnsSuccess() {

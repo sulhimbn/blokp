@@ -5,6 +5,8 @@ import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.network.ApiService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.example.iurankomplek.utils.CacheManager
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -17,6 +19,7 @@ import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import com.example.iurankomplek.session.UserSessionManager
 import javax.net.ssl.SSLException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -25,6 +28,9 @@ class UserRepositoryImplTest {
     @Mock
     private lateinit var apiService: ApiService
 
+    @Mock
+    private lateinit var sessionManager: UserSessionManager
+
     private lateinit var repository: UserRepositoryImpl
     private val testDispatcher = StandardTestDispatcher()
 
@@ -32,7 +38,8 @@ class UserRepositoryImplTest {
     fun setup() {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(testDispatcher)
-        repository = UserRepositoryImpl(apiService)
+        runBlocking { CacheManager.getInstance().remove("user_list") }
+        repository = UserRepositoryImpl(apiService, sessionManager)
     }
 
     @After
@@ -57,10 +64,7 @@ class UserRepositoryImplTest {
                 avatar = "https://example.com/avatar.jpg"
             )
         )
-        val mockResponse = UserResponse(
-            success = true,
-            message = "Users fetched successfully",
-            data = mockData
+        val mockResponse = UserResponse(data = mockData
         )
 
         `when`(apiService.getUsers()).thenReturn(Response.success(mockResponse))
@@ -88,7 +92,7 @@ class UserRepositoryImplTest {
         `when`(apiService.getUsers())
             .thenThrow(SocketTimeoutException())
             .thenThrow(SocketTimeoutException())
-            .thenReturn(Response.success(UserResponse(success = true, message = "Success", data = emptyList())))
+            .thenReturn(Response.success(UserResponse(data = emptyList())))
 
         val result = repository.getUsers()
 
@@ -111,8 +115,7 @@ class UserRepositoryImplTest {
             pemanfaatan_iuran = "Maintenance",
             avatar = "https://example.com/avatar.jpg"
         ))
-        val mockResponse = UserResponse(success = true, message = "Success", data = mockData)
-
+        val mockResponse = UserResponse(data = mockData)
         `when`(apiService.getUsers())
             .thenThrow(UnknownHostException())
             .thenReturn(Response.success(mockResponse))
@@ -125,8 +128,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on SSLException`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
-
+        val mockResponse = UserResponse(data = emptyList())
         `when`(apiService.getUsers())
             .thenThrow(SSLException("SSL error"))
             .thenReturn(Response.success(mockResponse))
@@ -141,7 +143,6 @@ class UserRepositoryImplTest {
     fun `getUsers should return failure after max retries on SocketTimeoutException`() = runTest {
         `when`(apiService.getUsers())
             .thenThrow(SocketTimeoutException())
-
         val result = repository.getUsers()
 
         assertTrue(result.isFailure)
@@ -151,7 +152,6 @@ class UserRepositoryImplTest {
     @Test
     fun `getUsers should not retry on non-retryable exception`() = runTest {
         `when`(apiService.getUsers()).thenThrow(IOException("File not found"))
-
         val result = repository.getUsers()
 
         assertTrue(result.isFailure)
@@ -160,8 +160,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 500 error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
-
+        val mockResponse = UserResponse(data = emptyList())
         `when`(apiService.getUsers())
             .thenReturn(Response.error(500, okhttp3.ResponseBody.create(null, "Internal Server Error")))
             .thenReturn(Response.success(mockResponse))
@@ -174,7 +173,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 503 error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(503, okhttp3.ResponseBody.create(null, "Service Unavailable")))
@@ -188,7 +187,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 408 Request Timeout error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(408, okhttp3.ResponseBody.create(null, "Request Timeout")))
@@ -202,7 +201,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should retry on 429 Too Many Requests error`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenReturn(Response.error(429, okhttp3.ResponseBody.create(null, "Too Many Requests")))
@@ -260,7 +259,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should handle mixed retry scenarios with eventual success`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
 
         `when`(apiService.getUsers())
             .thenThrow(SocketTimeoutException())
@@ -275,8 +274,7 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers should return empty list successfully`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "No users", data = emptyList())
-
+        val mockResponse = UserResponse(data = emptyList())
         `when`(apiService.getUsers()).thenReturn(Response.success(mockResponse))
 
         val result = repository.getUsers()
@@ -297,9 +295,8 @@ class UserRepositoryImplTest {
 
     @Test
     fun `getUsers exponential backoff with jitter works correctly`() = runTest {
-        val mockResponse = UserResponse(success = true, message = "Success", data = emptyList())
+        val mockResponse = UserResponse(data = emptyList())
         val callTimes = mutableListOf<Long>()
-
         `when`(apiService.getUsers()).thenAnswer {
             callTimes.add(System.currentTimeMillis())
             if (callTimes.size < 3) {

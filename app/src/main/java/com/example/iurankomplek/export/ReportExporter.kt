@@ -161,7 +161,10 @@ class ReportExporter(private val context: Context) {
             
             csvPrinter.printRecord("RINGKASAN")
             summaryItems.forEach { item ->
-                csvPrinter.printRecord(item.title, item.value)
+                csvPrinter.printRecord(
+                    sanitizeCsvValue(item.title),
+                    sanitizeCsvValue(item.value)
+                )
             }
             csvPrinter.println()
             
@@ -170,10 +173,10 @@ class ReportExporter(private val context: Context) {
             
             dataItems.forEach { item ->
                 csvPrinter.printRecord(
-                    "${item.first_name} ${item.last_name}",
-                    item.email,
-                    item.pemanfaatan_iuran,
-                    item.pengeluaran_iuran_warga
+                    sanitizeCsvValue("${item.first_name} ${item.last_name}"),
+                    sanitizeCsvValue(item.email),
+                    sanitizeCsvValue(item.pemanfaatan_iuran),
+                    item.pengeluaran_iuran_warga.toString()
                 )
             }
             
@@ -181,6 +184,20 @@ class ReportExporter(private val context: Context) {
         }
         
         return file
+    }
+
+    private fun sanitizeCsvValue(value: String?): String {
+        val text = value ?: return ""
+        if (text.isEmpty()) return text
+        val first = text[0]
+        // Neutralize spreadsheet formula injection when a report is opened in
+        // Excel/LibreOffice: values beginning with formula/control characters
+        // are prefixed with an apostrophe.
+        return if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+            "'$text"
+        } else {
+            text
+        }
     }
 
     fun createShareIntent(uri: Uri, format: ExportFormat): android.content.Intent {

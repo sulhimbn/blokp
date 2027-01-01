@@ -19,6 +19,8 @@ class UserViewModel @Inject constructor(
     private val eventBus: EventBus
 ) : ViewModel() {
 
+    private var usersJob: kotlinx.coroutines.Job? = null
+
     private val _usersState = MutableStateFlow<UiState<UserResponse>>(UiState.Loading)
     val usersState: StateFlow<UiState<UserResponse>> = _usersState
 
@@ -39,9 +41,9 @@ class UserViewModel @Inject constructor(
     }
 
     fun loadUsers() {
-        if (_usersState.value is UiState.Loading) return
+        if (usersJob?.isActive == true) return
 
-        viewModelScope.launch {
+        usersJob = viewModelScope.launch {
             _usersState.value = UiState.Loading
             userRepository.getUsers()
                 .onSuccess { response ->

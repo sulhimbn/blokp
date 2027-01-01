@@ -6,7 +6,7 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
-import androidx.test.core.app.ApplicationProvider
+import com.example.iurankomplek.presentation.adapter.UserAdapter
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.model.UserResponse
 import com.example.iurankomplek.utils.UiState
@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.junit.Assert.*
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28]) // Target API level 28 for testing
+@Config(sdk = [33]) // Target API level 28 for testing
 class MainActivityTest {
 
     @Mock
@@ -167,9 +167,9 @@ class MainActivityTest {
     }
 
     @Test
-    fun `MainActivity should handle null response data correctly`() {
-        // Test case where response.data is null
-        val testResponse = UserResponse(data = null)
+    fun `MainActivity should handle empty response data correctly`() {
+        // Test case where response.data is empty
+        val testResponse = UserResponse(data = emptyList())
         val testStateFlow = MutableStateFlow<UiState<UserResponse>>(UiState.Success(testResponse))
         
         // Create activity

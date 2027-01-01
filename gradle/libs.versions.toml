@@ -22,7 +22,6 @@ glide = "4.16.0"
 gson = "2.10.1"
 retrofit = "2.9.0"
 okhttp3 = "4.12.0"
-chucker = "3.3.0"
 room = "2.6.1"
 hilt = "2.48"
 security-crypto = "1.1.0-alpha06"
@@ -59,7 +58,6 @@ gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
 okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp3" }
-chucker = { group = "com.github.chuckerteam.chucker", name = "library", version.ref = "chucker" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }

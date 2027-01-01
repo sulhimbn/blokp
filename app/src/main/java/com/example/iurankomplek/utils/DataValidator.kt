@@ -4,7 +4,8 @@ import java.net.URL
 
 object DataValidator {
     fun sanitizeName(input: String?): String {
-        return input?.trim()?.takeIf { it.isNotBlank() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
+        val stripped = stripHtmlTags(input)
+        return stripped?.trim()?.takeIf { it.isNotBlank() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
             ?: "Unknown"
     }
     
@@ -50,5 +51,12 @@ object DataValidator {
         } catch (e: Exception) {
             false
         }
+    }
+    private fun stripHtmlTags(input: String?): String? {
+        if (input == null) return null
+        var text = input.replace(Regex("<script[^>]*>.*?</script>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)), "")
+        text = text.replace(Regex("</script>", RegexOption.IGNORE_CASE), "")
+        text = text.replace(Regex("<[^>]*>"), "")
+        return text
     }
 }

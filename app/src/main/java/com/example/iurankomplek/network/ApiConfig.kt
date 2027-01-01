@@ -49,14 +49,8 @@ object ApiConfig {
                 .writeTimeout(Constants.Network.WRITE_TIMEOUT, java.util.concurrent.TimeUnit.SECONDS)
                 .connectionPool(connectionPool)
             
-            // Add logging interceptor only for debug builds
-            if (BuildConfig.DEBUG) {
-                val loggingInterceptor = okhttp3.logging.HttpLoggingInterceptor().apply {
-                    level = okhttp3.logging.HttpLoggingInterceptor.Level.BODY
-                }
-                clientBuilder.addInterceptor(loggingInterceptor)
-            }
-            
+            // No request/response body logging: payment amounts and customer data
+            // must not be persisted in logs or Chucker-style local databases.
             clientBuilder.build()
         }
         

@@ -1,6 +1,7 @@
 package com.example.iurankomplek.utils
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.example.iurankomplek.BuildConfig
 import java.nio.charset.StandardCharsets
 import javax.crypto.Mac
@@ -19,15 +20,25 @@ import kotlin.math.abs
  */
 object WebhookSecurityUtil {
     private val TAG = Constants.Tags.WEBHOOK_RECEIVER
-    
-    // Get webhook secret: prefer BuildConfig (CI/CD set) over Constants (placeholder)
+
+    @Volatile
+    private var testSecretOverride: String? = null
+
+    /**
+     * Installs a webhook secret for tests. Production code never calls this.
+     * When no override is configured, the secret comes from BuildConfig and a
+     * blank/missing secret fails closed.
+     */
+    @VisibleForTesting
+    internal fun setWebhookSecretForTesting(secret: String?) {
+        testSecretOverride = secret
+    }
+
+    // Get webhook secret: prefer BuildConfig (CI/CD set) over a placeholder.
+    // Never fall back to a hardcoded production secret.
     private val webhookSecret: String
-        get() = if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) {
-            BuildConfig.WEBHOOK_SECRET
-        } else {
-            Log.w(TAG, "WARNING: Using placeholder webhook secret - MUST configure BuildConfig.WEBHOOK_SECRET in production")
-            Constants.Security.WEBHOOK_SECRET_KEY
-        }
+        get() = testSecretOverride
+            ?: if (BuildConfig.WEBHOOK_SECRET.isNotBlank()) BuildConfig.WEBHOOK_SECRET else ""
     
     /**
      * Result of webhook verification
@@ -52,6 +63,13 @@ object WebhookSecurityUtil {
         signature: String?,
         timestamp: String?
     ): VerificationResult {
+        // Fail closed when no secret is configured. A webhook signed with a
+        // publicly known placeholder must never be accepted.
+        if (webhookSecret.isBlank()) {
+            Log.e(TAG, "Webhook secret is not configured; rejecting webhook")
+            return VerificationResult.Error("Webhook secret not configured")
+        }
+
         // Step 1: Validate signature presence
         if (signature.isNullOrBlank()) {
             Log.w(TAG, "Webhook verification failed: Missing signature header")

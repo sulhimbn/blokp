@@ -5,9 +5,7 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# Security: Keep line numbers for stack trace debugging
--keepattributes SourceFile,LineNumberTable
--renamesourcefileattribute SourceFile
+# Release: strip source file/line metadata from stack traces.
 
 # Security: Preserve custom exception classes
 -keepattributes Signature

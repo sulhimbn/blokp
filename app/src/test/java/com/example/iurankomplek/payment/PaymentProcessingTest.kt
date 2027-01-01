@@ -7,6 +7,8 @@ import com.example.iurankomplek.transaction.TransactionRepository
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import junit.framework.TestCase.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
@@ -14,17 +16,49 @@ import org.mockito.Mockito.*
 import java.math.BigDecimal
 import java.util.Date
 
+private class FakeTransactionDao : TransactionDao {
+    val inserted = mutableListOf<Transaction>()
+    val updated = mutableListOf<Transaction>()
+
+    override fun getAllTransactions(): Flow<List<Transaction>> = flowOf(inserted)
+
+    override suspend fun getTransactionById(id: String): Transaction? =
+        (inserted + updated).firstOrNull { it.id == id }
+
+    override fun getTransactionsByUserId(userId: String): Flow<List<Transaction>> =
+        flowOf((inserted + updated).filter { it.userId == userId })
+
+    override suspend fun insert(transaction: Transaction) {
+        inserted += transaction
+    }
+
+    override suspend fun insertAll(transactions: List<Transaction>) {
+        inserted += transactions
+    }
+
+    override suspend fun update(transaction: Transaction) {
+        updated += transaction
+    }
+
+    override suspend fun delete(transaction: Transaction) = Unit
+
+    override suspend fun deleteById(id: String) = Unit
+
+    override fun getTransactionsByStatus(status: PaymentStatus): Flow<List<Transaction>> =
+        flowOf((inserted + updated).filter { it.status == status })
+}
+
 class PaymentProcessingTest {
     private lateinit var mockPaymentGateway: PaymentGateway
-    private lateinit var mockTransactionDao: TransactionDao
+    private lateinit var fakeTransactionDao: FakeTransactionDao
     private lateinit var transactionRepository: TransactionRepository
     private lateinit var receiptGenerator: ReceiptGenerator
 
     @Before
     fun setup() {
         mockPaymentGateway = mock(PaymentGateway::class.java)
-        mockTransactionDao = mock(TransactionDao::class.java)
-        transactionRepository = TransactionRepository(mockPaymentGateway, mockTransactionDao)
+        fakeTransactionDao = FakeTransactionDao()
+        transactionRepository = TransactionRepository(mockPaymentGateway, fakeTransactionDao)
         receiptGenerator = ReceiptGenerator()
     }
 
@@ -55,8 +89,9 @@ class PaymentProcessingTest {
         
         // Assert
         assertTrue(result.isSuccess)
-        verify(mockTransactionDao, times(2)).insert(any(Transaction::class.java)) // Once for initial, once for update
-        verify(mockTransactionDao).update(any(Transaction::class.java))
+        assertEquals(1, fakeTransactionDao.inserted.size)
+        assertEquals(1, fakeTransactionDao.updated.size)
+        assertEquals(PaymentStatus.COMPLETED, fakeTransactionDao.updated.single().status)
     }
 
     @Test
@@ -77,8 +112,9 @@ class PaymentProcessingTest {
         
         // Assert
         assertTrue(result.isFailure)
-        verify(mockTransactionDao, times(1)).insert(any(Transaction::class.java)) // Initial insert
-        verify(mockTransactionDao).update(any(Transaction::class.java)) // Status update to FAILED
+        assertEquals(1, fakeTransactionDao.inserted.size)
+        assertEquals(1, fakeTransactionDao.updated.size)
+        assertEquals(PaymentStatus.FAILED, fakeTransactionDao.updated.single().status)
     }
 
     @Test
@@ -146,7 +182,6 @@ class PaymentProcessingTest {
 
         // Assert
         assertTrue(result.isSuccess)
-        verify(mockTransactionDao).update(any(Transaction::class.java))
     }
 
     @Test

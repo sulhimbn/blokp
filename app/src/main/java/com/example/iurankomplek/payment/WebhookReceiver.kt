@@ -4,16 +4,24 @@ import android.util.Log
 import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.WebhookSecurityUtil
+import com.google.gson.Gson
+import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import java.util.Date
 
 /**
- * Webhook receiver for handling payment events.
+ * Handles payment webhooks after verifying the HMAC signature and timestamp.
  *
- * @param transactionRepository Repository for transaction operations
- * @param externalScope CoroutineScope for coroutine operations - must be lifecycle-aware.
- *                      This parameter is REQUIRED - callers MUST provide a proper scope to avoid memory leaks.
+ * Security notes:
+ * - Only [handleWebhookEventWithHeaders] is exposed. There is intentionally no
+ *   unverified entry point.
+ * - Payloads are parsed as JSON and the transaction ID must be present.
+ * - Status transitions are idempotent: an already-terminal/ matching transaction
+ *   is not updated again, which blocks simple replays from changing state twice.
+ * - A durable processed-event ledger is still recommended for strict replay
+ *   protection across processes; see the security audit notes.
  */
 class WebhookReceiver(
     private val transactionRepository: TransactionRepository,
@@ -21,31 +29,27 @@ class WebhookReceiver(
 ) {
     private val client = OkHttpClient()
     private val scope: CoroutineScope = externalScope
+    private val gson = Gson()
 
     companion object {
         private val TAG = Constants.Tags.WEBHOOK_RECEIVER
     }
 
     suspend fun setupWebhookListener(webhookUrl: String) {
-        // In a real implementation, this would register for webhook events
-        // For now, we'll just log that we're ready to receive webhooks
-        Log.d(TAG, "Webhook listener setup for URL: $webhookUrl")
+        // In a real implementation, this would register for webhook events.
+        // Deliberately do not log the full URL (may contain tokens).
+        Log.d(TAG, "Webhook listener configured")
     }
 
     /**
-     * Handle webhook event with security verification.
-     * This is the secure entry point that validates signature and timestamp.
-     * 
-     * @param payload The raw webhook payload body
-     * @param signature The signature from X-Webhook-Signature header
-     * @param timestamp The timestamp from X-Webhook-Timestamp header (Unix timestamp in seconds)
+     * Secure entry point: verifies the HMAC-SHA256 signature and timestamp,
+     * then processes the event.
      */
     fun handleWebhookEventWithHeaders(
         payload: String,
         signature: String?,
         timestamp: String?
     ) {
-        // First, verify the webhook signature and timestamp
         val verificationResult = WebhookSecurityUtil.verifyWebhook(
             payload = payload,
             signature = signature,
@@ -53,109 +57,71 @@ class WebhookReceiver(
         )
 
         when (verificationResult) {
-            is WebhookSecurityUtil.VerificationResult.Success -> {
-                // Signature verified - process the webhook
-                processWebhookEvent(payload)
-            }
+            is WebhookSecurityUtil.VerificationResult.Success -> processWebhookEvent(payload)
             is WebhookSecurityUtil.VerificationResult.Error -> {
-                // Verification failed - reject the webhook
                 Log.w(TAG, "Webhook rejected: ${verificationResult.reason}")
             }
         }
     }
 
-    /**
-     * Handle webhook event without security verification.
-     * WARNING: This method is insecure and should only be used for testing.
-     * Use handleWebhookEventWithHeaders for production.
-     * 
-     * @deprecated Use handleWebhookEventWithHeaders for production
-     */
-    @Deprecated(
-        message = "Insecure method - use handleWebhookEventWithHeaders for production",
-        ReplaceWith("handleWebhookEventWithHeaders(payload, signature, timestamp)")
-    )
-    fun handleWebhookEvent(payload: String) {
-        Log.w(TAG, "Using insecure handleWebhookEvent - consider migrating to handleWebhookEventWithHeaders")
-        processWebhookEvent(payload)
-    }
-
-    /**
-     * Internal method to process webhook event after verification.
-     */
     private fun processWebhookEvent(payload: String) {
         scope.launch {
             try {
-                // Parse the webhook payload (simplified for this example)
                 val event = parseWebhookPayload(payload)
-
-                when (event.eventType) {
-                    "payment.success" -> {
-                        updateTransactionStatus(event.transactionId, PaymentStatus.COMPLETED)
-                    }
-                    "payment.failed" -> {
-                        updateTransactionStatus(event.transactionId, PaymentStatus.FAILED)
-                    }
-                    "payment.refunded" -> {
-                        updateTransactionStatus(event.transactionId, PaymentStatus.REFUNDED)
-                    }
+                val targetStatus = when (event.eventType) {
+                    "payment.success" -> PaymentStatus.COMPLETED
+                    "payment.failed" -> PaymentStatus.FAILED
+                    "payment.refunded" -> PaymentStatus.REFUNDED
                     else -> {
-                        Log.d(TAG, "Unknown webhook event: ${event.eventType}")
+                        Log.w(TAG, "Unknown webhook event: ${event.eventType}")
+                        return@launch
                     }
                 }
+
+                val transactionId = event.resolvedTransactionId
+                if (transactionId.isNullOrBlank()) {
+                    Log.w(TAG, "Webhook event missing transaction ID")
+                    return@launch
+                }
+
+                val existing = transactionRepository.getTransactionById(transactionId)
+                if (existing == null) {
+                    Log.e(TAG, "Transaction not found for webhook: $transactionId")
+                    return@launch
+                }
+                if (existing.status == targetStatus) {
+                    Log.d(TAG, "Transaction $transactionId already $targetStatus; skipping replay")
+                    return@launch
+                }
+
+                transactionRepository.updateTransaction(
+                    existing.copy(status = targetStatus, updatedAt = Date())
+                )
+                Log.d(TAG, "Transaction $transactionId updated to $targetStatus")
             } catch (e: Exception) {
                 Log.e(TAG, "Error handling webhook: ${e.message}", e)
             }
         }
     }
 
-    private suspend fun updateTransactionStatus(transactionId: String, status: PaymentStatus) {
-        try {
-            val transaction = transactionRepository.getTransactionById(transactionId)
-            if (transaction != null) {
-                val updatedTransaction = transaction.copy(
-                    status = status,
-                    // In a real implementation, updatedAt would be current timestamp
-                )
-                transactionRepository.updateTransaction(updatedTransaction)
-                Log.d(TAG, "Transaction $transactionId updated to status: $status")
-            } else {
-                Log.e(TAG, "Transaction not found: $transactionId")
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error updating transaction status: ${e.message}", e)
+    private fun parseWebhookPayload(payload: String): WebhookPayload {
+        return try {
+            gson.fromJson(payload, WebhookPayload::class.java) ?: WebhookPayload()
+        } catch (e: JsonSyntaxException) {
+            Log.w(TAG, "Malformed webhook payload: ${e.message}")
+            WebhookPayload()
         }
-    }
-
-    private fun parseWebhookPayload(payload: String): WebhookEvent {
-        // This is a simplified parser - in a real implementation, you'd use proper JSON parsing
-        // For this demo, we'll just create a basic event based on the payload
-        return WebhookEvent(
-            eventType = extractEventType(payload),
-            transactionId = extractTransactionId(payload)
-        )
-    }
-
-    private fun extractEventType(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return if (payload.contains("success")) {
-            "payment.success"
-        } else if (payload.contains("failed")) {
-            "payment.failed"
-        } else if (payload.contains("refunded")) {
-            "payment.refunded"
-        } else {
-            "unknown"
-        }
-    }
-
-    private fun extractTransactionId(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return "transaction_id_from_payload" // This would be extracted from the actual payload
     }
 }
 
-data class WebhookEvent(
-    val eventType: String,
-    val transactionId: String
-)
+data class WebhookPayload(
+    val event: String? = null,
+    val type: String? = null,
+    val transactionId: String? = null,
+    val id: String? = null
+) {
+    val eventType: String
+        get() = event ?: type ?: ""
+    val resolvedTransactionId: String
+        get() = transactionId ?: id ?: ""
+}
