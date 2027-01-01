@@ -11,9 +11,7 @@ import dagger.hilt.android.HiltAndroidApp
  */
 @HiltAndroidApp
 class BlokPApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        // Load SQLCipher native library for encrypted Room database
-        System.loadLibrary("sqlcipher")
-    }
+    // SQLCipher's native library is loaded lazily by TransactionDatabase when the
+    // encrypted transaction database is first opened. Loading it at startup is
+    // unnecessary for code paths that never touch the transaction database.
 }

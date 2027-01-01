@@ -20,6 +20,11 @@ abstract class TransactionDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
 
     companion object {
+        init {
+            // Load the SQLCipher native library when the encrypted database is first used.
+            System.loadLibrary("sqlcipher")
+        }
+
         @Volatile
         private var INSTANCE: TransactionDatabase? = null
 

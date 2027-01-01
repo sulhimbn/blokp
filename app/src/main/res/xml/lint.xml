@@ -197,4 +197,6 @@
     <issue id="WrongManifestParent" severity="warning" />
     <issue id="WrongThread" severity="warning" />
     <issue id="WrongThreadInterprocedural" severity="warning" />
+    <!-- Chucker's debug-only notification helper triggers this; the app posts no notifications. -->
+    <issue id="NotificationPermission" severity="warning" />
 </lint>

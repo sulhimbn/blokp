@@ -4,7 +4,13 @@ import java.net.URL
 
 object DataValidator {
     fun sanitizeName(input: String?): String {
-        return input?.trim()?.takeIf { it.isNotBlank() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
+        val sanitized = input
+            ?.replace(Regex("(?is)<script.*?</script>"), "")
+            ?.replace(Regex("(?s)<[^>]*>"), "")
+            ?.replace(Regex("\\p{Cntrl}"), " ")
+            ?.trim()
+            ?: ""
+        return sanitized.takeIf { it.isNotEmpty() && it.length <= Constants.Validation.MAX_NAME_LENGTH }
             ?: "Unknown"
     }
     

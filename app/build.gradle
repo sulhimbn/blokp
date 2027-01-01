@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace 'com.example.iurankomplek'
-    compileSdk 34
+    compileSdk 35
+    buildToolsVersion "34.0.0"
 
     defaultConfig {
         applicationId "com.example.blokp"
@@ -57,6 +58,17 @@ android {
         lintConfig file('src/main/res/xml/lint.xml')
     }
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+        }
+        unitTests.all {
+            systemProperty "robolectric.offline", "true"
+            systemProperty "robolectric.dependency.dir", "/tmp/robolectric-deps"
+            systemProperty "iurankomplek.test.plainPrefs", "true"
+        }
+    }
 }
 
 dependencies {
@@ -75,7 +87,7 @@ dependencies {
     testImplementation libs.kotlinx.coroutines.test
     testImplementation libs.robolectric
     testImplementation libs.mockwebserver
-    
+
     androidTestImplementation libs.androidx.test.ext.junit
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.espresso.contrib

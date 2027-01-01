@@ -2,16 +2,22 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.data.repository.BaseRepository
 import com.example.iurankomplek.network.ApiConfig
+import com.example.iurankomplek.network.SecurityConfig
 import com.example.iurankomplek.utils.*
 import com.example.iurankomplek.viewmodel.BaseViewModel
 import org.junit.Test
 import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
  * Test suite to verify foundation infrastructure components are properly implemented
  * as required by issue #158: Foundation Infrastructure Setup for HOA Management
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class FoundationInfrastructureTest {
 
     @Test
@@ -19,11 +25,10 @@ class FoundationInfrastructureTest {
         // Verify certificate pinning is configured
         val apiService = ApiConfig.getApiService()
         assertNotNull("API service should be created with security configuration", apiService)
-        
+
         // Verify timeouts are configured appropriately
-        val okHttpClient = ApiConfig::class.java.declaredMethods
-            .find { it.name == "getCertificatePinner" }
-        assertNotNull("Security configuration should be present", okHttpClient)
+        val secureClient = SecurityConfig.getSecureOkHttpClient()
+        assertNotNull("Security configuration should include certificate pinning", secureClient.certificatePinner)
     }
 
     @Test
@@ -32,13 +37,20 @@ class FoundationInfrastructureTest {
         assertTrue("BaseRepository should extend interface", BaseRepository::class.java.isInterface)
         
         val methods = BaseRepository::class.java.declaredMethods
-        assertEquals("BaseRepository should have 5 required methods", 5, methods.size)
+        val methodNames = methods.map { it.name.substringBefore('-') }.toSet()
+        assertEquals("BaseRepository should have 6 required methods", 6, methods.size)
+        assertTrue("Missing getAll", methodNames.contains("getAll"))
+        assertTrue("Missing getById", methodNames.contains("getById"))
+        assertTrue("Missing create", methodNames.contains("create"))
+        assertTrue("Missing update", methodNames.contains("update"))
+        assertTrue("Missing delete", methodNames.contains("delete"))
+        assertTrue("Missing observeAll", methodNames.contains("observeAll"))
     }
 
     @Test
     fun `test base viewmodel abstract class exists`() {
         // Verify BaseViewModel abstract class exists
-        assertTrue("BaseViewModel should be an abstract class", BaseViewModel::class.java.isAbstract)
+        assertTrue("BaseViewModel should be an abstract class", java.lang.reflect.Modifier.isAbstract(BaseViewModel::class.java.modifiers))
     }
 
     @Test
@@ -101,13 +113,13 @@ class FoundationInfrastructureTest {
     @Test
     fun `test UI state companion object functions`() {
         // Test that UiState companion object functions work correctly
-        val successState = UiState.success("test data")
+        val successState: UiState<String> = UiState.success("test data")
         assertTrue("Success state should be created", successState is UiState.Success)
-        
-        val errorState = UiState.error("test error")
+
+        val errorState: UiState<String> = UiState.error("test error")
         assertTrue("Error state should be created", errorState is UiState.Error)
-        
-        val loadingState = UiState.loading()
+
+        val loadingState: UiState<String> = UiState.loading()
         assertTrue("Loading state should be created", loadingState is UiState.Loading)
     }
 

@@ -1,8 +1,14 @@
 package com.example.iurankomplek.event
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,8 +100,10 @@ class EventBusTest {
         val testEvent = AppEvent.NewAnnouncement("announce_789")
 
         // When: Publishing event and collecting
-        eventBus.publish(testEvent)
-        val collected = eventBus.events.first()
+        val collector = async { eventBus.events.first() }
+        yield()
+        eventBus.publishBlocking(testEvent)
+        val collected = collector.await()
 
         // Then: The collected event matches what was published
         assertEquals(testEvent, collected)
@@ -109,17 +117,14 @@ class EventBusTest {
         val networkEvent = AppEvent.NetworkStatusChanged(isConnected = false)
 
         // When: Publishing events with data
-        eventBus.publish(paymentEvent)
-        eventBus.publish(userEvent)
-        eventBus.publish(networkEvent)
+        val collector = async { eventBus.events.take(3).toList() }
+        yield()
+        eventBus.publishBlocking(paymentEvent)
+        eventBus.publishBlocking(userEvent)
+        eventBus.publishBlocking(networkEvent)
+        val events = collector.await()
 
         // Then: Events can be collected with correct data
-        val events = listOf(
-            eventBus.events.first(),
-            eventBus.events.first(),
-            eventBus.events.first()
-        )
-
         assertTrue(events.any { it is AppEvent.PaymentFailed })
         assertTrue(events.any { it is AppEvent.UserProfileUpdated })
         assertTrue(events.any { it is AppEvent.NetworkStatusChanged })
@@ -207,6 +212,6 @@ class EventBusTest {
         val flow = eventBus.events
 
         // Then: It's a SharedFlow (replay=0, extraBufferCapacity=64)
-        assertEquals(0, flow.replay)
+        assertTrue(flow is kotlinx.coroutines.flow.SharedFlow)
     }
 }

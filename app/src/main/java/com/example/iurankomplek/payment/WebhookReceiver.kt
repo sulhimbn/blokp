@@ -1,6 +1,7 @@
 package com.example.iurankomplek.payment
 
 import android.util.Log
+import com.google.gson.JsonParser
 import com.example.iurankomplek.data.repository.TransactionRepository
 import com.example.iurankomplek.utils.Constants
 import com.example.iurankomplek.utils.WebhookSecurityUtil
@@ -65,22 +66,6 @@ class WebhookReceiver(
     }
 
     /**
-     * Handle webhook event without security verification.
-     * WARNING: This method is insecure and should only be used for testing.
-     * Use handleWebhookEventWithHeaders for production.
-     * 
-     * @deprecated Use handleWebhookEventWithHeaders for production
-     */
-    @Deprecated(
-        message = "Insecure method - use handleWebhookEventWithHeaders for production",
-        ReplaceWith("handleWebhookEventWithHeaders(payload, signature, timestamp)")
-    )
-    fun handleWebhookEvent(payload: String) {
-        Log.w(TAG, "Using insecure handleWebhookEvent - consider migrating to handleWebhookEventWithHeaders")
-        processWebhookEvent(payload)
-    }
-
-    /**
      * Internal method to process webhook event after verification.
      */
     private fun processWebhookEvent(payload: String) {
@@ -128,30 +113,20 @@ class WebhookReceiver(
     }
 
     private fun parseWebhookPayload(payload: String): WebhookEvent {
-        // This is a simplified parser - in a real implementation, you'd use proper JSON parsing
-        // For this demo, we'll just create a basic event based on the payload
-        return WebhookEvent(
-            eventType = extractEventType(payload),
-            transactionId = extractTransactionId(payload)
-        )
-    }
-
-    private fun extractEventType(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return if (payload.contains("success")) {
-            "payment.success"
-        } else if (payload.contains("failed")) {
-            "payment.failed"
-        } else if (payload.contains("refunded")) {
-            "payment.refunded"
-        } else {
-            "unknown"
+        return try {
+            val root = JsonParser.parseString(payload).asJsonObject
+            val eventType = root.get("event")?.takeIf { !it.isJsonNull }?.asString
+                ?: root.get("type")?.takeIf { !it.isJsonNull }?.asString
+                ?: "unknown"
+            val transactionId = root.get("transactionId")?.takeIf { !it.isJsonNull }?.asString
+                ?: root.get("transaction_id")?.takeIf { !it.isJsonNull }?.asString
+                ?: root.getAsJsonObject("data")?.get("transactionId")?.takeIf { !it.isJsonNull }?.asString
+                ?: ""
+            WebhookEvent(eventType = eventType, transactionId = transactionId)
+        } catch (e: Exception) {
+            Log.w(TAG, "Malformed webhook payload: ${e.message}")
+            WebhookEvent(eventType = "unknown", transactionId = "")
         }
-    }
-
-    private fun extractTransactionId(payload: String): String {
-        // Simplified extraction - in real implementation, parse JSON properly
-        return "transaction_id_from_payload" // This would be extracted from the actual payload
     }
 }
 

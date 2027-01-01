@@ -1,21 +1,23 @@
 package com.example.iurankomplek
 
 import android.content.Context
+import android.os.Looper
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.example.iurankomplek.model.Vendor
 import com.example.iurankomplek.presentation.adapter.VendorAdapter
-
-import android.content.Context
-import android.view.View
-import androidx.recyclerview.widget.RecyclerView
-import com.example.iurankomplek.model.Vendor
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.junit.Assert.*
 import org.mockito.Mock
 import org.mockito.MockitoAnnotations
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class VendorAdapterTest {
     
     @Mock
@@ -69,6 +71,13 @@ class VendorAdapterTest {
         
         vendorAdapter = VendorAdapter { /* Handle vendor click */ }
         vendorAdapter.submitList(vendors)
+        // AsyncListDiffer computes the diff off the main thread and dispatches on
+        // the main looper, so give it time before asserting on the item count.
+        val deadline = System.currentTimeMillis() + 3000
+        while (vendorAdapter.itemCount < 2 && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
     }
     
 @Test

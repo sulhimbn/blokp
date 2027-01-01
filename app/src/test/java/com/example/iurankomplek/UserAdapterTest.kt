@@ -2,21 +2,29 @@ package com.example.iurankomplek
 
 import com.example.iurankomplek.model.DataItem
 import com.example.iurankomplek.presentation.adapter.UserAdapter
-
-import com.example.iurankomplek.model.DataItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class UserAdapterTest {
 
     private lateinit var adapter: UserAdapter
     private lateinit var testUsers: MutableList<DataItem>
 
+    private val testScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+
     @Before
     fun setup() {
         testUsers = mutableListOf()
-        adapter = UserAdapter(testUsers)
+        adapter = UserAdapter(testUsers, testScope)
     }
 
     @Test
@@ -53,8 +61,8 @@ class UserAdapterTest {
         adapter.setUsers(newUsers)
 
         assertEquals(newUsers.size, adapter.itemCount)
-        assertEquals("John", adapter.users[0].first_name)
-        assertEquals("jane.smith@example.com", adapter.users[1].email)
+        assertEquals("John", adapter.getUsers()[0].first_name)
+        assertEquals("jane.smith@example.com", adapter.getUsers()[1].email)
     }
 
     @Test
@@ -77,7 +85,7 @@ class UserAdapterTest {
         adapter.addUser(validUser)
 
         assertEquals(initialSize + 1, adapter.itemCount)
-        assertEquals("Test", adapter.users.last().first_name)
+        assertEquals("Test", adapter.getUsers().last().first_name)
     }
 
     @Test
